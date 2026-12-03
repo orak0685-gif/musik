@@ -8,17 +8,18 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 [hidden]{display:none!important}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .o{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,9,.86);z-index:5;overflow-y:auto}
-.b{width:100%;max-width:560px;background:var(--card);border:1px solid #3a3a3d;border-radius:14px;padding:22px;max-height:92vh;overflow-y:auto}
+.b{width:100%;max-width:580px;background:var(--card);border:1px solid #3a3a3d;border-radius:14px;padding:22px;max-height:92vh;overflow-y:auto}
 h1{margin:0 0 8px;font:900 38px/1 "Arial Black",Impact,sans-serif;background:linear-gradient(90deg,#ff7a00,#ff2a6d,#b84dff,#2f6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 p{margin:8px 0;color:var(--dim)}b{color:var(--ink)}
 button{font:inherit;color:var(--ink);background:#2a2a2d;border:1px solid #444;border-radius:10px;padding:10px 14px;cursor:pointer;text-align:center}
+button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible{outline:2px solid var(--hot)}
 input,select,textarea{font:inherit;color:var(--ink);background:#121214;border:1px solid #444;border-radius:10px;padding:9px 11px;width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
 textarea{resize:vertical;min-height:54px}
 .go{background:var(--hot);color:#111;border:0;font-weight:700}
 .sec{background:#242428;border:1px solid #38383d;border-radius:10px;padding:12px;margin:10px 0}
-.tut-list{margin:6px 0 0;padding-left:18px;color:var(--dim);font-size:13px}
-.tut-list li{margin:4px 0}
+.fn-list{margin:6px 0 0;padding-left:18px;color:var(--dim);font-size:13px}
+.fn-list li{margin:4px 0}
 .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .row>*{flex:1;min-width:140px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
@@ -31,7 +32,7 @@ textarea{resize:vertical;min-height:54px}
 #h i{width:11px;height:11px;border-radius:50%;border:2px solid var(--dim)}#h i.f{background:var(--hot);border-color:var(--hot)}
 #mpHud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:3;display:flex;gap:8px;align-items:center;background:rgba(12,12,13,.78);padding:8px 12px;border-radius:20px;font-size:13px;border:1px solid #333}
 #p{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:50%;transform:translateX(-50%);z-index:3;background:rgba(12,12,13,.9);border-color:var(--hot);text-align:center;max-width:90vw}
-#tutBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:12px;z-index:4;background:rgba(20,20,24,.94);border:1px solid var(--hot);border-radius:12px;padding:12px 14px;max-width:340px;font-size:13px}
+#tutBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:12px;z-index:4;background:rgba(20,20,24,.95);border:1px solid var(--hot);border-radius:12px;padding:12px 14px;max-width:370px;font-size:13px}
 #tutBar ul{margin:6px 0 8px;padding-left:18px;color:var(--dim)}
 #tutBar li.done{color:var(--ok);text-decoration:line-through}
 #gimg{max-width:100%;max-height:34vh;width:auto;height:auto;border-radius:10px;display:block;margin:0 auto;background:#0d0d10;object-fit:contain}
@@ -51,8 +52,10 @@ textarea{resize:vertical;min-height:54px}
   <ul>
     <li id="tLook">1. Einmal umsehen (rechts ziehen / Maus)</li>
     <li id="tMove">2. Ein Stück gehen (links ziehen / WASD)</li>
-    <li id="tOpen">3. Eine Bildfläche oder Bob antippen/öffnen</li>
+    <li id="tOpen">3. Ein Fotofeld oder Bob öffnen</li>
+    <li id="tQuiz">4. Ein Quiz starten / öffnen</li>
   </ul>
+  <p style="font-size:12px;margin:4px 0 8px"><b>Alle Funktionen kurz:</b> 8 Fotofelder pro Station (Upload/Entfernen/Wechseln), eigenes Quiz speichern, Bob (8-Foto-Scanner & Tipp), Charakter-Look & Raum-Code.</p>
   <button class="go" id="goOnlineBtn" disabled style="width:100%;padding:8px 10px;font-size:13px">Aufgaben erledigen, um online zu gehen</button>
 </div>
 
@@ -62,16 +65,17 @@ textarea{resize:vertical;min-height:54px}
 <!-- Startmenü -->
 <div class="o" id="s"><div class="b">
 <h1>Hip Hop Museum</h1>
-<p id="sp">Station 1 bis 6 – jeweils 4 Bildflächen, längeres Bob-Quiz & Charakter-Look.</p>
+<p id="sp">Station 1 bis 6 – jeweils 8 Fotofelder, Bob-Scanner, eigenes Quiz & Charakter-Look.</p>
 
 <div class="sec">
-  <b>Kurz-Tutorial (vor dem Online-Gehen):</b>
-  <ol class="tut-list">
-    <li><b>Solo testen:</b> Zuerst unten auf <em>„Ohne Multiplayer starten“</em> klicken, um in Ruhe alles einzurichten.</li>
-    <li><b>Bewegen & Öffnen:</b> Links ziehen = gehen, rechts ziehen = umsehen. Bildflächen (1–4) an Station 1–6 oder <b>Bob</b> antippen bzw. mit <b>E</b> öffnen.</li>
-    <li><b>Bilder & Quiz speichern:</b> An der Station bis zu 4 Bilder hochladen, Frage, 3 Antworten, Lösung und Erklärung eintragen und <em>„Quiz speichern“</em> drücken.</li>
-    <li><b>Online gehen:</b> Wenn alles steht, Seite neu laden, Namen, Style & Farbe wählen und <em>„Klasse-Raum erstellen“</em> starten.</li>
-  </ol>
+  <b>Tutorial & Alle Funktionen erklärt:</b>
+  <ul class="fn-list">
+    <li><b>Steuerung:</b> Links ziehen = gehen, rechts ziehen = umsehen, Fotofeld oder Bob antippen (PC: WASD / Pfeile, Maus ziehen, E = Interagieren).</li>
+    <li><b>8 Fotofelder (Station 1–6):</b> Pro Station gibt es 8 Fotofelder – Bild einfügen, entfernen, zwischen Fläche 1–8 wechseln und das Stations-Quiz bearbeiten & speichern.</li>
+    <li><b>Bob (8-Foto-Scanner):</b> Scannt alle 8 Fotofelder einer Station gleichzeitig, erstellt 3 Quizfragen mit Gemini und gibt Station-Tipps.</li>
+    <li><b>Charakter & Stempel:</b> Name, Style (Classic Crew, Hoodie & Cap, Neon-Bot) und Farbe wählen sowie alle 6 Stempel sammeln.</li>
+    <li><b>Beitreten mit Tutorial:</b> Nach Raum-Code + eingereichtem API-Key startest du zuerst im aktiven Tutorial und gehst danach für andere online.</li>
+  </ul>
 </div>
 
 <div class="sec">
@@ -90,35 +94,42 @@ textarea{resize:vertical;min-height:54px}
 </div>
 
 <div class="sec">
-  <b>2. Klasse-Multiplayer (erst Tutorial, dann online):</b>
+  <b>2. Bob API-Key einreichen (Pflicht zum Beitreten):</b>
+  <div class="row" style="margin-top:4px">
+    <input id="menuApiKey" type="password" placeholder="Gemini API-Key hier eingeben...">
+    <button id="submitMenuKeyBtn">API-Key einreichen</button>
+  </div>
+  <p id="keyReqStatus" style="font-size:12px;margin:6px 0 0;color:var(--no)">Noch kein API-Key eingereicht – Beitreten ist gesperrt.</p>
+</div>
+
+<div class="sec">
+  <b>3. Klasse-Multiplayer:</b>
   <div class="row">
     <button class="go" id="hostBtn">Klasse-Raum erstellen</button>
   </div>
   <div class="row">
     <input id="joinCodeInput" placeholder="Raum-Code eingeben (z. B. MS-4821)" maxlength="12" style="text-transform:uppercase">
-    <button id="joinBtn">Beitreten & Tutorial starten</button>
+    <button id="joinBtn" disabled>Beitreten & Tutorial starten</button>
   </div>
   <p id="mpInfo" style="font-size:13px;margin:6px 0 0;color:var(--hot)"></p>
 </div>
 
-<p style="font-size:14px"><b>iPad / Handy:</b> links ziehen = gehen, rechts ziehen = umsehen, Fläche oder Bob antippen<br>
-<b>PC:</b> W A S D = gehen, Maus ziehen = umsehen, E = Interagieren</p>
 <button class="go" id="go" style="width:100%">Ohne Multiplayer starten</button>
 </div></div>
 
 <!-- Quiz-Fenster (unterstützt mehrere Fragen pro Station) -->
 <div class="o" id="q" hidden><div class="b"><p id="qt"></p><h2 id="qq" style="margin:4px 0;font-size:20px"></h2><div id="qa"></div><p id="qf" style="color:var(--ink)"></p><button id="qc">Weiter</button></div></div>
 
-<!-- Stations-Fenster: 4 Bildflächen + Quiz bearbeiten & speichern -->
+<!-- Stations-Fenster: 8 Fotofelder + Quiz bearbeiten & speichern -->
 <div class="o" id="gl" hidden><div class="b" style="max-width:760px">
 <p id="gt" style="margin:0 0 10px;font-weight:700;color:var(--ink)"></p>
 <img id="gimg" alt="Gruppenergebnis" hidden>
-<p id="gempty" style="text-align:center;padding:20px 14px;background:#121215;border-radius:10px;border:1px dashed #444">Noch kein Bild an dieser Fläche eingefügt.</p>
+<p id="gempty" style="text-align:center;padding:20px 14px;background:#121215;border-radius:10px;border:1px dashed #444">Noch kein Bild an diesem Fotofeld eingefügt.</p>
 
 <div class="r">
   <button class="go" id="gupload" style="margin:0">Bild einfügen</button>
   <button id="gclear">Bild entfernen</button>
-  <button id="gswitch">Nächste Fläche (1–4)</button>
+  <button id="gswitch">Nächstes Feld (1–8)</button>
   <button class="go" id="gq">Quiz spielen</button>
   <button id="gz">Schließen</button>
 </div>
@@ -155,10 +166,10 @@ textarea{resize:vertical;min-height:54px}
 </div>
 </div></div>
 
-<!-- Bob-Fenster: Scannt alle 4 Fotos der gewählten Station und baut ein längeres Quiz -->
+<!-- Bob-Fenster: Scannt alle 8 Fotos der gewählten Station und baut ein längeres Quiz -->
 <div class="o" id="bb" hidden><div class="b">
-<h2 style="margin:0 0 6px;color:var(--hot)">Bob – 4-Foto-Scanner</h2>
-<p style="font-size:13px;margin:0 0 10px">Wähle eine Station (z. B. Station 1). Bob scannt alle 4 Bildflächen dieser Station gleichzeitig und baut daraus ein Quiz mit mehreren Fragen.</p>
+<h2 style="margin:0 0 6px;color:var(--hot)">Bob – 8-Foto-Scanner</h2>
+<p style="font-size:13px;margin:0 0 10px">Wähle eine Station (z. B. Station 1). Bob scannt alle 8 Fotofelder dieser Station gleichzeitig und baut daraus ein Quiz mit mehreren Fragen.</p>
 
 <div class="sec" style="margin:8px 0">
   <label style="font-size:13px;display:block;margin-bottom:4px"><b>Gemini API-Key (lokal gespeichert):</b></label>
@@ -177,15 +188,15 @@ textarea{resize:vertical;min-height:54px}
 </div>
 
 <div class="sec" style="margin:8px 0">
-  <label style="font-size:13px;display:block;margin-bottom:4px"><b>Station wählen (alle 4 Fotos werden gescannt):</b></label>
+  <label style="font-size:13px;display:block;margin-bottom:4px"><b>Station wählen (alle 8 Fotofelder werden gescannt):</b></label>
   <select id="bobStationSel"></select>
   <div class="row">
-    <button class="go" id="bobScanAllBtn">Alle 4 Fotos scannen (3 Fragen)</button>
+    <button class="go" id="bobScanAllBtn">Alle 8 Fotos scannen (3 Fragen)</button>
     <button id="bobTipBtn">Station-Tipp</button>
   </div>
 </div>
 
-<div id="bobOut">Bereit. Wähle eine Station und klicke auf „Alle 4 Fotos scannen (3 Fragen)“.</div>
+<div id="bobOut">Bereit. Wähle eine Station und klicke auf „Alle 8 Fotos scannen (3 Fragen)“.</div>
 <div class="r">
   <button id="bbClose">Schließen</button>
 </div>
@@ -292,7 +303,7 @@ const GX=[-22,-22,0,0,22,22],solids=[],foc=[],hot=[],pal=[0x2f6bff,0xb84dff,0xff
 function applyDataUrlToSlot(slot,dataUrl){
  slot.dataUrl=dataUrl||null;
  if(!dataUrl){
-  const c=emptySlotCanvas(STATIONS[slot.st].t,"Fläche "+(slot.idx+1)+" – Bild einfügen");
+  const c=emptySlotCanvas(STATIONS[slot.st].t,"Feld "+(slot.idx+1)+" von 8 – Bild einfügen");
   slot.mat.map=tex(c);
   slot.mat.emissiveMap=null;
   slot.mat.emissiveIntensity=0;
@@ -316,10 +327,14 @@ function applyDataUrlToSlot(slot,dataUrl){
 }
 
 const SLOT_POS=[
- {x:-5.6,y:3.6,w:3.2,h:1.9},
- {x:-1.8,y:3.6,w:3.2,h:1.9},
- {x:2.0,y:3.6,w:3.2,h:1.9},
- {x:5.8,y:3.6,w:3.2,h:1.9}
+ {x:-5.7,y:4.25,w:2.55,h:1.45},
+ {x:-2.85,y:4.25,w:2.55,h:1.45},
+ {x:0.0,y:4.25,w:2.55,h:1.45},
+ {x:2.85,y:4.25,w:2.55,h:1.45},
+ {x:-5.7,y:2.45,w:2.55,h:1.45},
+ {x:-2.85,y:2.45,w:2.55,h:1.45},
+ {x:0.0,y:2.45,w:2.55,h:1.45},
+ {x:2.85,y:2.45,w:2.55,h:1.45}
 ];
 
 STATIONS.forEach((d,i)=>{
@@ -342,8 +357,8 @@ STATIONS.forEach((d,i)=>{
  glass.userData={type:"slot",st:i,slotIdx:0};hot.push(glass);
  mesh(box(3,.45,1.2),blk,4.6,.225,6.4,g);sol(4.6,6.4,1.5,.6);
 
- mesh(cyl(.28,.22,.5),M(0x1a1a1a),-6.3,.25,1.2,g);
- for(let k=0;k<9;k++){const l=mesh(new THREE.SphereGeometry(1,8,6),M(0x2e7d32,{roughness:.8}),-6.3,1.1,1.2,g);l.scale.set(.1,.55,.3);l.rotation.set((rnd()-.5)*1.2,rnd()*6,(rnd()-.5)*1.2)}
+ mesh(cyl(.28,.22,.5),M(0x1a1a1a),-6.8,.25,1.2,g);
+ for(let k=0;k<9;k++){const l=mesh(new THREE.SphereGeometry(1,8,6),M(0x2e7d32,{roughness:.8}),-6.8,1.1,1.2,g);l.scale.set(.1,.55,.3);l.rotation.set((rnd()-.5)*1.2,rnd()*6,(rnd()-.5)*1.2)}
 
  const L=new THREE.PointLight(0xffc48a,1.5,20,1.4);L.position.set(1.2,4.6,3.4);g.add(L);
  for(let k=0;k<3;k++){mesh(cyl(.1,.14,.35,8),M(0x050505),-2+k*3.4,5.75,3.2,g);mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffe2b0}),-2+k*3.4,5.55,3.2,g)}
@@ -434,9 +449,79 @@ function buildAvatarMesh(grp,name,color,style){
  spr.position.set(0,2.08,0);spr.scale.set(1.6,.4,1);grp.add(spr);
 }
 
+// API-Key Verwaltung & Beitritts-Freischaltung
+const KEY_STORAGE="bob_gemini_key_v1";
+const MODEL_STORAGE="bob_gemini_model_v1";
+let apiKeySubmitted=false;
+
+function syncApiKeyUI(submittedFlag){
+ const currentKey=(localStorage.getItem(KEY_STORAGE)||"").trim();
+ if(typeof submittedFlag==="boolean")apiKeySubmitted=submittedFlag;
+ if(!currentKey)apiKeySubmitted=false;
+ $("#bobApiKey").value=currentKey;
+ $("#menuApiKey").value=currentKey;
+ $("#joinBtn").disabled=!apiKeySubmitted;
+ if(apiKeySubmitted){
+  $("#keyReqStatus").textContent="API-Key eingereicht – Beitreten ist freigeschaltet.";
+  $("#keyReqStatus").style.color="var(--ok)";
+ }else{
+  $("#keyReqStatus").textContent="Bitte zuerst einen API-Key eingeben und einreichen, um beizutreten.";
+  $("#keyReqStatus").style.color="var(--no)";
+ }
+}
+
+function submitApiKey(val){
+ const trimmed=(val||"").trim();
+ if(!trimmed){
+  localStorage.removeItem(KEY_STORAGE);
+  syncApiKeyUI(false);
+  return false;
+ }
+ localStorage.setItem(KEY_STORAGE,trimmed);
+ syncApiKeyUI(true);
+ return true;
+}
+
+$("#submitMenuKeyBtn").onclick=()=>{
+ if(submitApiKey($("#menuApiKey").value)){
+  $("#bobOut").textContent="API-Key eingereicht und gespeichert.";
+ }else{
+  $("#bobOut").textContent="Bitte zuerst einen gültigen API-Key eingeben.";
+ }
+};
+$("#menuApiKey").oninput=()=>{
+ const curVal=$("#menuApiKey").value.trim();
+ if(curVal!==(localStorage.getItem(KEY_STORAGE)||"").trim()){
+  syncApiKeyUI(false);
+ }
+};
+$("#saveBobKeyBtn").onclick=()=>{
+ if(submitApiKey($("#bobApiKey").value)){
+  $("#bobOut").textContent="API-Key eingereicht & lokal gespeichert. Beitreten ist jetzt freigeschaltet.";
+ }else{
+  $("#bobOut").textContent="Bitte zuerst einen API-Key eingeben.";
+ }
+};
+$("#bobApiKey").oninput=()=>{
+ const curVal=$("#bobApiKey").value.trim();
+ if(curVal!==(localStorage.getItem(KEY_STORAGE)||"").trim()){
+  syncApiKeyUI(false);
+ }
+};
+
+syncApiKeyUI(false);
+
+const savedModel=localStorage.getItem(MODEL_STORAGE);
+if(savedModel&&$("#bobModelSel").querySelector(`option[value="${savedModel}"]`)){
+ $("#bobModelSel").value=savedModel;
+}
+$("#bobModelSel").onchange=()=>{
+ localStorage.setItem(MODEL_STORAGE,$("#bobModelSel").value);
+};
+
 // Steuerung & iPad Touch Joystick
 const keys={},T={},mv={x:0,y:0},done=new Set();let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1,nearBob=false;
-let tutActive=false,tutLookDone=false,tutMoveDone=false,tutOpenDone=false,isOnline=false;
+let tutActive=false,tutLookDone=false,tutMoveDone=false,tutOpenDone=false,tutQuizDone=false,isOnline=false;
 const startPos={x:-30,z:(rnd()-.5)*4};
 P.set(startPos.x,1.7,startPos.z);C.rotation.order="YXZ";
 
@@ -445,7 +530,8 @@ function refreshTutorial(){
  $("#tLook").classList.toggle("done",tutLookDone);
  $("#tMove").classList.toggle("done",tutMoveDone);
  $("#tOpen").classList.toggle("done",tutOpenDone);
- const allDone=tutLookDone&&tutMoveDone&&tutOpenDone;
+ $("#tQuiz").classList.toggle("done",tutQuizDone);
+ const allDone=tutLookDone&&tutMoveDone&&tutOpenDone&&tutQuizDone;
  $("#goOnlineBtn").disabled=!allDone;
  $("#goOnlineBtn").textContent=allDone?"Tutorial fertig – Jetzt online gehen!":"Aufgaben erledigen, um online zu gehen";
 }
@@ -455,13 +541,14 @@ function startJoinTutorial(){
  tutLookDone=false;
  tutMoveDone=false;
  tutOpenDone=false;
+ tutQuizDone=false;
  isOnline=false;
  $("#tutBar").hidden=false;
  refreshTutorial();
 }
 
 $("#goOnlineBtn").onclick=()=>{
- if(!(tutLookDone&&tutMoveDone&&tutOpenDone))return;
+ if(!(tutLookDone&&tutMoveDone&&tutOpenDone&&tutQuizDone))return;
  tutActive=false;
  isOnline=true;
  $("#tutBar").hidden=true;
@@ -533,22 +620,7 @@ function closeAllModals(){
  $("#bb").hidden=true;
 }
 
-// Stations-Fenster: 4 Bildflächen + Quiz bearbeiten & speichern
-const KEY_STORAGE="bob_gemini_key_v1";
-const MODEL_STORAGE="bob_gemini_model_v1";
-$("#bobApiKey").value=localStorage.getItem(KEY_STORAGE)||"";
-const savedModel=localStorage.getItem(MODEL_STORAGE);
-if(savedModel&&$("#bobModelSel").querySelector(`option[value="${savedModel}"]`)){
- $("#bobModelSel").value=savedModel;
-}
-$("#bobModelSel").onchange=()=>{
- localStorage.setItem(MODEL_STORAGE,$("#bobModelSel").value);
-};
-$("#saveBobKeyBtn").onclick=()=>{
- localStorage.setItem(KEY_STORAGE,$("#bobApiKey").value.trim());
- $("#bobOut").textContent="API-Key lokal gespeichert.";
-};
-
+// Stations-Fenster: 8 Fotofelder + Quiz bearbeiten & speichern
 let activeSlot=null,fin=0;
 function fillQuizEditor(stIdx){
  const d=STATIONS[stIdx];
@@ -561,7 +633,7 @@ function fillQuizEditor(stIdx){
 }
 function renderSlotModal(){
  if(!activeSlot)return;
- $("#gt").textContent=STATIONS[activeSlot.st].t+" · Fläche "+(activeSlot.idx+1)+" von 4";
+ $("#gt").textContent=STATIONS[activeSlot.st].t+" · Fotofeld "+(activeSlot.idx+1)+" von 8";
  if(activeSlot.dataUrl){
   $("#gimg").src=activeSlot.dataUrl;
   $("#gimg").hidden=false;
@@ -604,7 +676,7 @@ $("#gclear").onclick=()=>{
 };
 $("#gswitch").onclick=()=>{
  if(!activeSlot)return;
- const nextIdx=(activeSlot.idx+1)%4;
+ const nextIdx=(activeSlot.idx+1)%8;
  activeSlot=slots.find(s=>s.st===activeSlot.st&&s.idx===nextIdx)||activeSlot;
  renderSlotModal();
 };
@@ -649,7 +721,7 @@ $("#resetStationQuizBtn").onclick=()=>{
  applyAndSaveQuiz(idx,{q:def.q,a:[...def.a],r:def.r,f:def.f,extra:[]},"Standard-Quiz wiederhergestellt und gespeichert.");
 };
 
-// Bob: Alle 4 Fotos einer Station auf einmal scannen & 3 Fragen erstellen
+// Bob: Alle 8 Fotos einer Station auf einmal scannen & 3 Fragen erstellen
 function openBob(){
  if(tutActive){tutOpenDone=true;refreshTutorial()}
  const sel=$("#bobStationSel");
@@ -669,7 +741,7 @@ $("#bobScanAllBtn").onclick=async()=>{
  const idx=Number($("#bobStationSel").value)||0;
  const model=($("#bobModelSel").value||"gemini-3.5-flash-lite").trim();
  const key=($("#bobApiKey").value||localStorage.getItem(KEY_STORAGE)||"").trim();
- if(key)localStorage.setItem(KEY_STORAGE,key);
+ if(key)submitApiKey(key);
  if(!key){
   $("#bobOut").textContent="Bitte zuerst oben deinen Gemini API-Key speichern.";
   return;
@@ -684,7 +756,7 @@ $("#bobScanAllBtn").onclick=async()=>{
   }
  });
  if(!imageParts.length){
-  $("#bobOut").textContent=`An ${STATIONS[idx].t} ist noch kein Foto eingefügt. Lade an den Flächen 1–4 Fotos hoch und starte den Scan erneut.`;
+  $("#bobOut").textContent=`An ${STATIONS[idx].t} ist noch kein Foto eingefügt. Lade an den Fotofeldern 1–8 Fotos hoch und starte den Scan erneut.`;
   return;
  }
  $("#bobOut").textContent=`Bob scannt ${imageParts.length} Foto(s) von ${STATIONS[idx].t} mit ${model} und erstellt 3 Quizfragen...`;
@@ -851,6 +923,11 @@ function broadcastAllStates(){
 }
 
 $("#joinBtn").onclick=()=>{
+ if(!apiKeySubmitted||!(localStorage.getItem(KEY_STORAGE)||"").trim()){
+  $("#mpInfo").textContent="Bitte zuerst deinen API-Key eingeben und einreichen!";
+  syncApiKeyUI(false);
+  return;
+ }
  myName=getPlayerName();
  const code=$("#joinCodeInput").value.trim().toUpperCase();
  if(!code){$("#mpInfo").textContent="Bitte zuerst den Raum-Code eingeben!";return}
@@ -948,6 +1025,7 @@ function renderQuizStep(){
  });
 }
 function ask(i){
+ if(tutActive){tutQuizDone=true;refreshTutorial()}
  quizStationIdx=i;
  quizList=getStationQuestions(i);
  quizPos=0;
