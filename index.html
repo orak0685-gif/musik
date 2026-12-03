@@ -17,8 +17,13 @@ input,select,textarea{font:inherit;color:var(--ink);background:#121214;border:1p
 textarea{resize:vertical;min-height:54px}
 .go{background:var(--hot);color:#111;border:0;font-weight:700}
 .sec{background:#242428;border:1px solid #38383d;border-radius:10px;padding:12px;margin:10px 0}
+.tut-list{margin:6px 0 0;padding-left:18px;color:var(--dim);font-size:13px}
+.tut-list li{margin:4px 0}
 .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .row>*{flex:1;min-width:140px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;flex:0 0 auto;min-width:0}
+.sw.active{border-color:#fff;box-shadow:0 0 0 2px var(--hot)}
 #qa{display:grid;gap:8px;margin:14px 0}
 #qa button{text-align:left}
 .ok{border-color:var(--ok);background:#1f3a2a}.no{border-color:var(--no);background:#3a2220}
@@ -43,11 +48,35 @@ textarea{resize:vertical;min-height:54px}
 <!-- Startmenü -->
 <div class="o" id="s"><div class="b">
 <h1>Hip Hop Museum</h1>
-<p id="sp">Station 1 bis 6 – jeweils 4 Bildflächen für Gruppenergebnisse + Bob scannt alle 4 Fotos einer Station.</p>
+<p id="sp">Station 1 bis 6 – jeweils 4 Bildflächen, längeres Bob-Quiz & Charakter-Look.</p>
 
 <div class="sec">
-  <b>1. Dein Name & Klasse-Multiplayer:</b>
+  <b>Kurz-Tutorial (vor dem Online-Gehen):</b>
+  <ol class="tut-list">
+    <li><b>Solo testen:</b> Zuerst unten auf <em>„Ohne Multiplayer starten“</em> klicken, um in Ruhe alles einzurichten.</li>
+    <li><b>Bewegen & Öffnen:</b> Links ziehen = gehen, rechts ziehen = umsehen. Bildflächen (1–4) an Station 1–6 oder <b>Bob</b> antippen bzw. mit <b>E</b> öffnen.</li>
+    <li><b>Bilder & Quiz speichern:</b> An der Station bis zu 4 Bilder hochladen, Frage, 3 Antworten, Lösung und Erklärung eintragen und <em>„Quiz speichern“</em> drücken.</li>
+    <li><b>Online gehen:</b> Wenn alles steht, Seite neu laden, Namen, Style & Farbe wählen und <em>„Klasse-Raum erstellen“</em> starten.</li>
+  </ol>
+</div>
+
+<div class="sec">
+  <b>1. Charakter anpassen:</b>
   <div class="row"><input id="playerName" placeholder="Dein Name oder Gruppenname" maxlength="20"></div>
+  <span class="lbl">Style:</span>
+  <div class="row" style="margin-top:4px">
+    <select id="charStyleSel">
+      <option value="classic">Classic Crew</option>
+      <option value="cap">Hoodie & Cap</option>
+      <option value="bot">Neon-Bot</option>
+    </select>
+  </div>
+  <span class="lbl">Farbe:</span>
+  <div class="swatches" id="colorSwatches"></div>
+</div>
+
+<div class="sec">
+  <b>2. Klasse-Multiplayer:</b>
   <div class="row">
     <button class="go" id="hostBtn">Klasse-Raum erstellen</button>
   </div>
@@ -63,7 +92,7 @@ textarea{resize:vertical;min-height:54px}
 <button class="go" id="go" style="width:100%">Ohne Multiplayer starten</button>
 </div></div>
 
-<!-- Quiz-Fenster -->
+<!-- Quiz-Fenster (unterstützt mehrere Fragen pro Station) -->
 <div class="o" id="q" hidden><div class="b"><p id="qt"></p><h2 id="qq" style="margin:4px 0;font-size:20px"></h2><div id="qa"></div><p id="qf" style="color:var(--ink)"></p><button id="qc">Weiter</button></div></div>
 
 <!-- Stations-Fenster: 4 Bildflächen + Quiz bearbeiten & speichern -->
@@ -112,10 +141,10 @@ textarea{resize:vertical;min-height:54px}
 </div>
 </div></div>
 
-<!-- Bob-Fenster: Scannt alle 4 Fotos der gewählten Station auf einmal -->
+<!-- Bob-Fenster: Scannt alle 4 Fotos der gewählten Station und baut ein längeres Quiz -->
 <div class="o" id="bb" hidden><div class="b">
 <h2 style="margin:0 0 6px;color:var(--hot)">Bob – 4-Foto-Scanner</h2>
-<p style="font-size:13px;margin:0 0 10px">Wähle eine Station (z. B. Station 1). Bob scannt alle 4 Bildflächen dieser Station gleichzeitig und baut daraus das Stations-Quiz.</p>
+<p style="font-size:13px;margin:0 0 10px">Wähle eine Station (z. B. Station 1). Bob scannt alle 4 Bildflächen dieser Station gleichzeitig und baut daraus ein Quiz mit mehreren Fragen.</p>
 
 <div class="sec" style="margin:8px 0">
   <label style="font-size:13px;display:block;margin-bottom:4px"><b>Gemini API-Key (lokal gespeichert):</b></label>
@@ -137,12 +166,12 @@ textarea{resize:vertical;min-height:54px}
   <label style="font-size:13px;display:block;margin-bottom:4px"><b>Station wählen (alle 4 Fotos werden gescannt):</b></label>
   <select id="bobStationSel"></select>
   <div class="row">
-    <button class="go" id="bobScanAllBtn">Alle 4 Fotos scannen & Quiz erstellen</button>
+    <button class="go" id="bobScanAllBtn">Alle 4 Fotos scannen (3 Fragen)</button>
     <button id="bobTipBtn">Station-Tipp</button>
   </div>
 </div>
 
-<div id="bobOut">Bereit. Wähle eine Station und klicke auf „Alle 4 Fotos scannen & Quiz erstellen“.</div>
+<div id="bobOut">Bereit. Wähle eine Station und klicke auf „Alle 4 Fotos scannen (3 Fragen)“.</div>
 <div class="r">
   <button id="bbClose">Schließen</button>
 </div>
@@ -162,8 +191,8 @@ const DEFAULT_STATIONS=[
 {t:"Station 6",q:"Wie hat sich Hip-Hop weltweit verbreitet?",a:["Über Kassetten, MTV, Touren und später Streaming & Social Media","Gar nicht außerhalb eines Stadtteils","Nur über gedruckte Lexika"],r:0,f:"Durch Tonträger, Medien, Reisen und das Internet prägte Hip-Hop weltweit Musik, Mode und Sprache."}
 ];
 
-const QUIZ_STORAGE="hiphop_museum_quizzes_v1";
-function cloneDefaults(){return DEFAULT_STATIONS.map(d=>({t:d.t,q:d.q,a:[...d.a],r:d.r,f:d.f}))}
+const QUIZ_STORAGE="hiphop_museum_quizzes_v2";
+function cloneDefaults(){return DEFAULT_STATIONS.map(d=>({t:d.t,q:d.q,a:[...d.a],r:d.r,f:d.f,extra:[]}))}
 function loadSavedQuizzes(){
  const base=cloneDefaults();
  try{
@@ -183,6 +212,14 @@ function loadSavedQuizzes(){
    }
    if(typeof item.r==="number"&&item.r>=0&&item.r<=2)base[i].r=item.r;
    if(typeof item.f==="string")base[i].f=item.f;
+   if(Array.isArray(item.extra)){
+    base[i].extra=item.extra.filter(ex=>ex&&typeof ex.q==="string"&&Array.isArray(ex.a)&&ex.a.length>=2).map(ex=>({
+     q:String(ex.q),
+     a:[String(ex.a[0]||""),String(ex.a[1]||""),String(ex.a[2]||"")],
+     r:Number(ex.r)||0,
+     f:String(ex.f||"")
+    }));
+   }
   });
  }catch(_){}
  return base;
@@ -262,7 +299,6 @@ function applyDataUrlToSlot(slot,dataUrl){
  im.src=dataUrl;
 }
 
-// 4 Bildflächen (slotIdx 0, 1, 2, 3) pro Station
 const SLOT_POS=[
  {x:-5.6,y:3.6,w:3.2,h:1.9},
  {x:-1.8,y:3.6,w:3.2,h:1.9},
@@ -314,6 +350,72 @@ const bobPos={x:-11,z:0};
  spr.position.set(0,2.12,0);spr.scale.set(1.7,.42,1);bg.add(spr);
  S.add(bg);
  solids.push([bobPos.x-.45,bobPos.x+.45,bobPos.z-.45,bobPos.z+.45]);
+}
+
+// Charakter-Anpassung (Farbe & Style)
+const CHAR_STORAGE="hiphop_char_v1";
+let myColor=pal[Math.floor(rnd()*pal.length)],myStyle="classic";
+try{
+ const savedChar=JSON.parse(localStorage.getItem(CHAR_STORAGE)||"null");
+ if(savedChar){
+  if(typeof savedChar.name==="string"&&savedChar.name)$("#playerName").value=savedChar.name;
+  if(typeof savedChar.color==="number")myColor=savedChar.color;
+  if(typeof savedChar.style==="string"&&$("#charStyleSel").querySelector(`option[value="${savedChar.style}"]`))myStyle=savedChar.style;
+ }
+}catch(_){}
+$("#charStyleSel").value=myStyle;
+
+function saveCharPrefs(){
+ try{
+  localStorage.setItem(CHAR_STORAGE,JSON.stringify({
+   name:$("#playerName").value.trim(),
+   color:myColor,
+   style:myStyle
+  }));
+ }catch(_){}
+}
+
+const swBox=$("#colorSwatches");
+pal.forEach(col=>{
+ const btn=document.createElement("button");
+ btn.type="button";
+ btn.className="sw"+(col===myColor?" active":"");
+ btn.style.background="#"+col.toString(16).padStart(6,"0");
+ btn.onclick=()=>{
+  myColor=col;
+  swBox.querySelectorAll(".sw").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  saveCharPrefs();
+ };
+ swBox.append(btn);
+});
+$("#charStyleSel").onchange=()=>{
+ myStyle=$("#charStyleSel").value;
+ saveCharPrefs();
+};
+$("#playerName").onchange=saveCharPrefs;
+
+function buildAvatarMesh(grp,name,color,style){
+ while(grp.children.length)grp.remove(grp.children[0]);
+ const cHex=color||0x2ae0d0;
+ if(style==="bot"){
+  mesh(box(.62,1.15,.44),M(cHex,{roughness:.25,metalness:.65}),0,.65,0,grp);
+  mesh(box(.52,.46,.42),M(0x20262e,{roughness:.2,metalness:.7}),0,1.52,0,grp);
+  mesh(box(.38,.12,.44),new THREE.MeshBasicMaterial({color:0x2ae0d0}),0,1.54,0,grp);
+ }else if(style==="cap"){
+  mesh(cyl(.34,.4,1.25,14),M(cHex,{roughness:.55}),0,.65,0,grp);
+  mesh(new THREE.SphereGeometry(.26,14,12),M(0xf2c28b,{roughness:.6}),0,1.52,0,grp);
+  mesh(new THREE.SphereGeometry(.28,14,10,0,PI*2,0,PI/2),M(0x141416,{roughness:.5}),0,1.56,0,grp);
+  mesh(box(.34,.05,.24),M(0x141416,{roughness:.5}),0,1.56,.22,grp);
+ }else{
+  mesh(cyl(.3,.34,1.25,14),M(cHex,{roughness:.4}),0,.65,0,grp);
+  mesh(new THREE.SphereGeometry(.26,14,12),M(0xf2c28b,{roughness:.6}),0,1.52,0,grp);
+ }
+ const c=cv(256,64),x=c.getContext("2d");
+ x.fillStyle="rgba(12,12,14,.82)";x.fillRect(0,0,256,64);
+ x.fillStyle="#fff";x.font="700 30px Arial";x.textAlign="center";x.fillText(name||"Gruppe",128,43);
+ const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(c),transparent:true}));
+ spr.position.set(0,2.08,0);spr.scale.set(1.6,.4,1);grp.add(spr);
 }
 
 // Steuerung & iPad Touch Joystick
@@ -460,6 +562,7 @@ function applyAndSaveQuiz(idx,newData,statusMsg){
  d.a=[newData.a[0].trim(),newData.a[1].trim(),newData.a[2].trim()];
  d.r=Number(newData.r)||0;
  d.f=(newData.f||"").trim();
+ d.extra=Array.isArray(newData.extra)?newData.extra:[];
  persistQuizzes();
  done.delete(idx);
  hud();
@@ -481,17 +584,17 @@ $("#saveStationQuizBtn").onclick=()=>{
   $("#stationAiStatus").textContent="Bitte Frage und alle 3 Antworten ausfüllen.";
   return;
  }
- applyAndSaveQuiz(idx,{q,a:[a0,a1,a2],r,f},"Quiz gespeichert! Alle können es jetzt an dieser Station spielen.");
+ applyAndSaveQuiz(idx,{q,a:[a0,a1,a2],r,f,extra:STATIONS[idx].extra||[]},"Quiz gespeichert! Alle können es jetzt an dieser Station spielen.");
 };
 
 $("#resetStationQuizBtn").onclick=()=>{
  if(!activeSlot)return;
  const idx=activeSlot.st;
  const def=DEFAULT_STATIONS[idx];
- applyAndSaveQuiz(idx,{q:def.q,a:[...def.a],r:def.r,f:def.f},"Standard-Quiz wiederhergestellt und gespeichert.");
+ applyAndSaveQuiz(idx,{q:def.q,a:[...def.a],r:def.r,f:def.f,extra:[]},"Standard-Quiz wiederhergestellt und gespeichert.");
 };
 
-// Bob: Alle 4 Fotos einer Station auf einmal scannen
+// Bob: Alle 4 Fotos einer Station auf einmal scannen & 3 Fragen erstellen
 function openBob(){
  const sel=$("#bobStationSel");
  sel.innerHTML=STATIONS.map((s,i)=>`<option value="${i}">${s.t}</option>`).join("");
@@ -528,9 +631,9 @@ $("#bobScanAllBtn").onclick=async()=>{
   $("#bobOut").textContent=`An ${STATIONS[idx].t} ist noch kein Foto eingefügt. Lade an den Flächen 1–4 Fotos hoch und starte den Scan erneut.`;
   return;
  }
- $("#bobOut").textContent=`Bob scannt ${imageParts.length} Foto(s) von ${STATIONS[idx].t} mit ${model}...`;
+ $("#bobOut").textContent=`Bob scannt ${imageParts.length} Foto(s) von ${STATIONS[idx].t} mit ${model} und erstellt 3 Quizfragen...`;
  try{
-  const prompt=`Du bist Bob, ein Helfer im Hip-Hop-Museum. Analysiere alle ${imageParts.length} hochgeladenen Bilder von "${STATIONS[idx].t}" zusammen als Gesamtergebnis. Erstelle genau eine passende Multiple-Choice-Quizfrage auf Deutsch mit 3 kurzen Antworten. Antworte NUR als reines JSON ohne Markdown in diesem Format: {"q":"...","a":["Antwort 1","Antwort 2","Antwort 3"],"r":0,"f":"Kurze Erklärung"}`;
+  const prompt=`Du bist Bob, ein Helfer im Hip-Hop-Museum. Analysiere alle ${imageParts.length} hochgeladenen Bilder von "${STATIONS[idx].t}" zusammen als Gesamtergebnis. Erstelle genau 3 passende Multiple-Choice-Fragen auf Deutsch mit jeweils 3 kurzen Antworten. Antworte NUR als reines JSON ohne Markdown in diesem Format: {"questions":[{"q":"Frage 1","a":["A1","A2","A3"],"r":0,"f":"Erklärung 1"},{"q":"Frage 2","a":["B1","B2","B3"],"r":1,"f":"Erklärung 2"},{"q":"Frage 3","a":["C1","C2","C3"],"r":2,"f":"Erklärung 3"}]}`;
   const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
@@ -542,34 +645,44 @@ $("#bobScanAllBtn").onclick=async()=>{
   if(!resp.ok)throw new Error(json.error?.message||("HTTP "+resp.status));
   const raw=(json.candidates?.[0]?.content?.parts?.[0]?.text||"").replace(/```json|```/g,"").trim();
   const parsed=JSON.parse(raw);
-  if(!parsed.q||!Array.isArray(parsed.a)||parsed.a.length<2)throw new Error("Ungültiges Antwortformat");
-  const ans=[parsed.a[0]||"Antwort 1",parsed.a[1]||"Antwort 2",parsed.a[2]||"Antwort 3"];
-  applyAndSaveQuiz(
-   idx,
-   {q:parsed.q,a:ans,r:Number(parsed.r)||0,f:parsed.f||""}
-  );
-  $("#bobOut").textContent=`Bob hat ${imageParts.length} Foto(s) von ${STATIONS[idx].t} gescannt und das Quiz gespeichert!\n\nFrage: ${parsed.q}\nAntworten: ${ans.join(" | ")}\n\nDu kannst es jetzt direkt an ${STATIONS[idx].t} spielen.`;
+  const list=Array.isArray(parsed.questions)?parsed.questions.filter(item=>item&&item.q&&Array.isArray(item.a)&&item.a.length>=2):[];
+  if(!list.length)throw new Error("Ungültiges Antwortformat");
+
+  const norm=list.slice(0,3).map(item=>({
+   q:String(item.q).trim(),
+   a:[String(item.a[0]||"Antwort 1").trim(),String(item.a[1]||"Antwort 2").trim(),String(item.a[2]||"Antwort 3").trim()],
+   r:Math.max(0,Math.min(2,Number(item.r)||0)),
+   f:String(item.f||"").trim()
+  }));
+
+  const first=norm[0];
+  const extra=norm.slice(1);
+  applyAndSaveQuiz(idx,{q:first.q,a:first.a,r:first.r,f:first.f,extra});
+  $("#bobOut").textContent=`Bob hat ${imageParts.length} Foto(s) von ${STATIONS[idx].t} gescannt und ${norm.length} Fragen gespeichert!\n\n`+
+   norm.map((item,n)=>`Frage ${n+1}: ${item.q} (${item.a.join(" | ")})`).join("\n")+
+   `\n\nDu kannst das Quiz jetzt direkt an ${STATIONS[idx].t} spielen.`;
  }catch(err){
   $("#bobOut").textContent="Fehler bei Bob: "+err.message;
  }
 };
 
 // Multiplayer (PeerJS)
-let peer=null,isHost=false,roomCode="",myName="Besucher",myColor=pal[Math.floor(rnd()*pal.length)];
+let peer=null,isHost=false,roomCode="",myName="Besucher";
 const conns=new Map(),avatars=new Map();
 
-function makeAvatar(id,name,color){
- if(avatars.has(id))return avatars.get(id);
+function makeAvatar(id,name,color,style){
+ const existing=avatars.get(id);
+ if(existing){
+  if(existing.name!==name||existing.color!==color||existing.style!==style){
+   existing.name=name;existing.color=color;existing.style=style;
+   buildAvatarMesh(existing.grp,name,color,style);
+  }
+  return existing;
+ }
  const grp=new THREE.Group();
- mesh(cyl(.3,.34,1.25,14),M(color||0x2ae0d0,{roughness:.4}),0,.65,0,grp);
- mesh(new THREE.SphereGeometry(.26,14,12),M(0xf2c28b,{roughness:.6}),0,1.52,0,grp);
- const c=cv(256,64),x=c.getContext("2d");
- x.fillStyle="rgba(12,12,14,.82)";x.fillRect(0,0,256,64);
- x.fillStyle="#fff";x.font="700 30px Arial";x.textAlign="center";x.fillText(name||"Gruppe",128,43);
- const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(c),transparent:true}));
- spr.position.set(0,2.05,0);spr.scale.set(1.6,.4,1);grp.add(spr);
+ buildAvatarMesh(grp,name||"Gruppe",color||0x2ae0d0,style||"classic");
  S.add(grp);
- const obj={grp,name:name||"Gruppe",color,tx:-30,tz:0,tyaw:0};
+ const obj={grp,name:name||"Gruppe",color,style:style||"classic",tx:-30,tz:0,tyaw:0};
  avatars.set(id,obj);
  updateMpHud();
  return obj;
@@ -586,6 +699,7 @@ function updateMpHud(){
 }
 
 function getPlayerName(){
+ saveCharPrefs();
  const v=$("#playerName").value.trim();
  return v||"Gruppe-"+Math.floor(10+rnd()*89);
 }
@@ -604,6 +718,7 @@ function applyRemoteQuizMsg(msg){
  STATIONS[idx].a=[...msg.quiz.a];
  STATIONS[idx].r=Number(msg.quiz.r)||0;
  STATIONS[idx].f=msg.quiz.f||"";
+ STATIONS[idx].extra=Array.isArray(msg.quiz.extra)?msg.quiz.extra:[];
  persistQuizzes();
  if(modal&&!$("#gl").hidden&&activeSlot&&activeSlot.st===idx){
   fillQuizEditor(idx);
@@ -624,7 +739,8 @@ function sendSlotUpdate(sl){
 
 function sendQuizUpdate(idx){
  if(!peer||!STATIONS[idx])return;
- const payload={type:"quiz",st:idx,quiz:{q:STATIONS[idx].q,a:[...STATIONS[idx].a],r:STATIONS[idx].r,f:STATIONS[idx].f}};
+ const d=STATIONS[idx];
+ const payload={type:"quiz",st:idx,quiz:{q:d.q,a:[...d.a],r:d.r,f:d.f,extra:d.extra||[]}};
  if(isHost){
   conns.forEach(c=>{if(c.open)c.send(payload)});
  }else{
@@ -648,10 +764,10 @@ $("#hostBtn").onclick=()=>{
  peer.on("connection",c=>{
   conns.set(c.peer,c);
   slots.forEach(sl=>{if(sl.dataUrl&&c.open)c.send({type:"slot",st:sl.st,idx:sl.idx,dataUrl:sl.dataUrl})});
-  STATIONS.forEach((st,idx)=>{if(c.open)c.send({type:"quiz",st:idx,quiz:{q:st.q,a:[...st.a],r:st.r,f:st.f}})});
+  STATIONS.forEach((st,idx)=>{if(c.open)c.send({type:"quiz",st:idx,quiz:{q:st.q,a:[...st.a],r:st.r,f:st.f,extra:st.extra||[]}})});
   c.on("data",d=>{
    if(d.type==="state"){
-    const av=makeAvatar(c.peer,d.name,d.color);
+    const av=makeAvatar(c.peer,d.name,d.color,d.style);
     av.tx=d.x;av.tz=d.z;av.tyaw=d.yaw;
     broadcastAllStates();
    }else if(d.type==="slot"){
@@ -667,8 +783,8 @@ $("#hostBtn").onclick=()=>{
 };
 
 function broadcastAllStates(){
- const list=[{id:roomCode,name:myName,color:myColor,x:P.x,z:P.z,yaw:yaw}];
- avatars.forEach((av,id)=>list.push({id,name:av.name,color:av.color,x:av.tx,z:av.tz,yaw:av.tyaw}));
+ const list=[{id:roomCode,name:myName,color:myColor,style:myStyle,x:P.x,z:P.z,yaw:yaw}];
+ avatars.forEach((av,id)=>list.push({id,name:av.name,color:av.color,style:av.style,x:av.tx,z:av.tz,yaw:av.tyaw}));
  const msg={type:"world",players:list};
  conns.forEach(c=>{if(c.open)c.send(msg)});
 }
@@ -693,7 +809,7 @@ $("#joinBtn").onclick=()=>{
     d.players.forEach(pl=>{
      if(pl.id===peer.id)return;
      seen.add(pl.id);
-     const av=makeAvatar(pl.id,pl.name,pl.color);
+     const av=makeAvatar(pl.id,pl.name,pl.color,pl.style);
      av.tx=pl.x;av.tz=pl.z;av.tyaw=pl.yaw;
     });
     avatars.forEach((_,id)=>{if(!seen.has(id))removeAvatar(id)});
@@ -723,27 +839,74 @@ function netSync(now){
  }else{
   const hostConn=conns.get(roomCode);
   if(hostConn&&hostConn.open){
-   hostConn.send({type:"state",name:myName,color:myColor,x:P.x,z:P.z,yaw:yaw});
+   hostConn.send({type:"state",name:myName,color:myColor,style:myStyle,x:P.x,z:P.z,yaw:yaw});
   }
  }
 }
 
-// Quiz & HUD
+// Quiz & HUD (mehrere Fragen pro Station)
+let quizStationIdx=-1,quizList=[],quizPos=0,quizAnsweredCorrect=false;
 function hud(){$("#h").innerHTML=STATIONS.map((_,i)=>`<i class="${done.has(i)?"f":""}"></i>`).join("")+`&nbsp;${done.size}/6`}
 function act(){
  if(!run||modal)return;
  if(nearBob){openBob();return}
  if(cur>=0)ask(cur);
 }
-function ask(i){const d=STATIONS[i];modal=true;$("#qt").textContent=d.t;$("#qq").textContent=d.q;$("#qf").textContent="";
+function getStationQuestions(i){
+ const d=STATIONS[i];
+ const base={q:d.q,a:d.a,r:d.r,f:d.f};
+ const extra=Array.isArray(d.extra)?d.extra:[];
+ return [base,...extra];
+}
+function renderQuizStep(){
+ const item=quizList[quizPos];
+ if(!item)return;
+ quizAnsweredCorrect=false;
+ $("#qt").textContent=`${STATIONS[quizStationIdx].t} · Frage ${quizPos+1} von ${quizList.length}`;
+ $("#qq").textContent=item.q;
+ $("#qf").textContent="";
+ $("#qc").textContent=quizPos<quizList.length-1?"Nächste Frage":"Fertig";
  const a=$("#qa");a.innerHTML="";
- d.a.forEach((t,k)=>{const b=document.createElement("button");b.textContent=t;
-  b.onclick=()=>{if(k==d.r){b.className="ok";done.add(i);$("#qf").textContent="Richtig! Stempel erhalten. "+d.f;hud()}else{b.className="no";$("#qf").textContent="Nicht ganz – schau noch einmal an der Station."}};a.append(b)});
- $("#q").hidden=false}
-function shut(){closeAllModals();
- if(done.size==6&&!fin){fin=1;run=false;$("#s h1").textContent="Geschafft!";$("#sp").textContent="Alle 6 Stempel gesammelt.";$("#go").textContent="Weiter erkunden";$("#s").hidden=false}}
+ item.a.forEach((t,k)=>{
+  if(!t)return;
+  const b=document.createElement("button");
+  b.textContent=t;
+  b.onclick=()=>{
+   if(k==item.r){
+    b.className="ok";
+    quizAnsweredCorrect=true;
+    $("#qf").textContent=(quizPos<quizList.length-1?"Richtig! Auf zur nächsten Frage. ":"Richtig! Stempel erhalten. ")+item.f;
+   }else{
+    b.className="no";
+    $("#qf").textContent="Nicht ganz – versuche es noch einmal.";
+   }
+  };
+  a.append(b);
+ });
+}
+function ask(i){
+ quizStationIdx=i;
+ quizList=getStationQuestions(i);
+ quizPos=0;
+ modal=true;
+ renderQuizStep();
+ $("#q").hidden=false;
+}
+function shut(){
+ if(quizAnsweredCorrect&&quizPos<quizList.length-1){
+  quizPos++;
+  renderQuizStep();
+  return;
+ }
+ if(quizAnsweredCorrect&&quizStationIdx>=0){
+  done.add(quizStationIdx);
+  hud();
+ }
+ closeAllModals();
+ if(done.size==6&&!fin){fin=1;run=false;$("#s h1").textContent="Geschafft!";$("#sp").textContent="Alle 6 Stempel gesammelt.";$("#go").textContent="Weiter erkunden";$("#s").hidden=false}
+}
 $("#qc").onclick=shut;$("#p").onclick=act;
-$("#go").onclick=()=>{$("#s").hidden=true;run=true};
+$("#go").onclick=()=>{saveCharPrefs();$("#s").hidden=true;run=true};
 function size(){RN.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
 onresize=size;size();hud();
 
