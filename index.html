@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>3D-Lernstationen – Evolution</title>
+<html lang="de"><head><meta charset="utf-8"><title>3D-Museum – Hip Hop & Bob</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#121213;--card:#1c1c1e;--ink:#ece4d8;--dim:#a79f93;--hot:#ffb04a;--ok:#5fd68a;--no:#ff5a4d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -9,7 +9,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .o{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,9,.86);z-index:5;overflow-y:auto}
 .b{width:100%;max-width:560px;background:var(--card);border:1px solid #3a3a3d;border-radius:14px;padding:22px;max-height:92vh;overflow-y:auto}
-h1{margin:0 0 8px;font:900 36px/1 "Arial Black",Impact,sans-serif;background:linear-gradient(90deg,#ff7a00,#ff2a6d,#b84dff,#2f6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:0 0 8px;font:900 38px/1 "Arial Black",Impact,sans-serif;background:linear-gradient(90deg,#ff7a00,#ff2a6d,#b84dff,#2f6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 p{margin:8px 0;color:var(--dim)}b{color:var(--ink)}
 button{font:inherit;color:var(--ink);background:#2a2a2d;border:1px solid #444;border-radius:10px;padding:10px 14px;cursor:pointer;text-align:center}
 button:focus-visible{outline:2px solid var(--hot)}
@@ -31,7 +31,7 @@ textarea{resize:vertical;min-height:54px}
 #joy{position:fixed;width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,176,74,.5);background:rgba(255,255,255,.06);pointer-events:none;z-index:2;transform:translate(-50%,-50%)}
 #joyKnob{position:absolute;left:50%;top:50%;width:36px;height:36px;border-radius:50%;background:rgba(255,176,74,.75);transform:translate(-50%,-50%)}
 #stationAiStatus{background:#121215;border:1px solid #35353a;border-radius:10px;padding:10px;margin-top:8px;font-size:13px;color:var(--ink);white-space:pre-wrap;max-height:110px;overflow-y:auto}
-#jarvisOut{background:#121215;border:1px solid #35353a;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;color:var(--ink);white-space:pre-wrap;max-height:200px;overflow-y:auto}
+#bobOut{background:#121215;border:1px solid #35353a;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;color:var(--ink);white-space:pre-wrap;max-height:220px;overflow-y:auto}
 .lbl{font-size:12px;color:var(--dim);display:block;margin:6px 0 3px}
 </style></head><body>
 <input type="file" id="imgPicker" accept="image/*" hidden>
@@ -42,8 +42,8 @@ textarea{resize:vertical;min-height:54px}
 
 <!-- Startmenü -->
 <div class="o" id="s"><div class="b">
-<h1>Lernpfad Evolution</h1>
-<p id="sp">6 Stationen – Gruppen laden Ergebnisse hoch, erstellen & speichern Quizze für alle.</p>
+<h1>Hip Hop Museum</h1>
+<p id="sp">Station 1 bis 6 – jeweils 4 Bildflächen für Gruppenergebnisse + Bob scannt alle 4 Fotos einer Station.</p>
 
 <div class="sec">
   <b>1. Dein Name & Klasse-Multiplayer:</b>
@@ -58,7 +58,7 @@ textarea{resize:vertical;min-height:54px}
   <p id="mpInfo" style="font-size:13px;margin:6px 0 0;color:var(--hot)"></p>
 </div>
 
-<p style="font-size:14px"><b>iPad / Handy:</b> links ziehen = gehen, rechts ziehen = umsehen, Fläche oder JARVIS antippen<br>
+<p style="font-size:14px"><b>iPad / Handy:</b> links ziehen = gehen, rechts ziehen = umsehen, Fläche oder Bob antippen<br>
 <b>PC:</b> W A S D = gehen, Maus ziehen = umsehen, E = Interagieren</p>
 <button class="go" id="go" style="width:100%">Ohne Multiplayer starten</button>
 </div></div>
@@ -66,31 +66,18 @@ textarea{resize:vertical;min-height:54px}
 <!-- Quiz-Fenster -->
 <div class="o" id="q" hidden><div class="b"><p id="qt"></p><h2 id="qq" style="margin:4px 0;font-size:20px"></h2><div id="qa"></div><p id="qf" style="color:var(--ink)"></p><button id="qc">Weiter</button></div></div>
 
-<!-- Stations-Fenster: Bild, KI-Quiz & manuelle Quiz-Bearbeitung/Speicherung -->
+<!-- Stations-Fenster: 4 Bildflächen + Quiz bearbeiten & speichern -->
 <div class="o" id="gl" hidden><div class="b" style="max-width:760px">
 <p id="gt" style="margin:0 0 10px;font-weight:700;color:var(--ink)"></p>
 <img id="gimg" alt="Gruppenergebnis" hidden>
-<p id="gempty" style="text-align:center;padding:20px 14px;background:#121215;border-radius:10px;border:1px dashed #444">Noch kein Bild/Ergebnis an dieser Fläche eingefügt.</p>
+<p id="gempty" style="text-align:center;padding:20px 14px;background:#121215;border-radius:10px;border:1px dashed #444">Noch kein Bild an dieser Fläche eingefügt.</p>
 
 <div class="r">
   <button class="go" id="gupload" style="margin:0">Bild einfügen</button>
   <button id="gclear">Bild entfernen</button>
-  <button id="gswitch">Andere Fläche</button>
+  <button id="gswitch">Nächste Fläche (1–4)</button>
   <button class="go" id="gq">Quiz spielen</button>
   <button id="gz">Schließen</button>
-</div>
-
-<div class="sec">
-  <b>Quiz per Bild generieren (optional):</b>
-  <div class="row">
-    <input id="stationApiKey" type="password" placeholder="Gemini API-Key (lokal gespeichert)">
-    <select id="stationModelSel">
-      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-      <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-    </select>
-    <button id="stationGenQuizBtn">Aus Bild erstellen</button>
-  </div>
-  <div id="stationAiStatus">Bereit. Du kannst ein Quiz per Bild erstellen oder unten direkt selbst schreiben und speichern.</div>
 </div>
 
 <div class="sec">
@@ -121,23 +108,43 @@ textarea{resize:vertical;min-height:54px}
     <button class="go" id="saveStationQuizBtn">Quiz speichern</button>
     <button id="resetStationQuizBtn">Standard wiederherstellen</button>
   </div>
+  <div id="stationAiStatus">Bereit. Speichere dein Quiz für diese Station, damit alle es spielen können.</div>
 </div>
 </div></div>
 
-<!-- JARVIS-Fenster (nur Tipps zur gewählten Station) -->
-<div class="o" id="jv" hidden><div class="b">
-<h2 style="margin:0 0 6px;color:var(--hot)">JARVIS – Guide</h2>
-<p style="font-size:13px;margin:0 0 10px">Hilft dir mit Tipps zu den Stationen. Quizze werden an den Stationen erstellt, gespeichert und gespielt.</p>
+<!-- Bob-Fenster: Scannt alle 4 Fotos der gewählten Station auf einmal -->
+<div class="o" id="bb" hidden><div class="b">
+<h2 style="margin:0 0 6px;color:var(--hot)">Bob – 4-Foto-Scanner</h2>
+<p style="font-size:13px;margin:0 0 10px">Wähle eine Station (z. B. Station 1). Bob scannt alle 4 Bildflächen dieser Station gleichzeitig und baut daraus das Stations-Quiz.</p>
+
 <div class="sec" style="margin:8px 0">
-  <label style="font-size:13px;display:block;margin-bottom:4px"><b>Station für Tipp wählen:</b></label>
-  <select id="jarvisStationSel"></select>
-  <div class="row">
-    <button class="go" id="jarvisTipBtn">Station-Tipp anzeigen</button>
+  <label style="font-size:13px;display:block;margin-bottom:4px"><b>Gemini API-Key (lokal gespeichert):</b></label>
+  <div class="row" style="margin-top:0">
+    <input id="bobApiKey" type="password" placeholder="API-Key hier einfügen...">
+    <button id="saveBobKeyBtn">Speichern</button>
   </div>
 </div>
-<div id="jarvisOut">Wähle eine Station für einen Lern-Tipp.</div>
+
+<div class="sec" style="margin:8px 0">
+  <label style="font-size:13px;display:block;margin-bottom:4px"><b>Gemini-Modell:</b></label>
+  <select id="bobModelSel">
+    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+    <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+  </select>
+</div>
+
+<div class="sec" style="margin:8px 0">
+  <label style="font-size:13px;display:block;margin-bottom:4px"><b>Station wählen (alle 4 Fotos werden gescannt):</b></label>
+  <select id="bobStationSel"></select>
+  <div class="row">
+    <button class="go" id="bobScanAllBtn">Alle 4 Fotos scannen & Quiz erstellen</button>
+    <button id="bobTipBtn">Station-Tipp</button>
+  </div>
+</div>
+
+<div id="bobOut">Bereit. Wähle eine Station und klicke auf „Alle 4 Fotos scannen & Quiz erstellen“.</div>
 <div class="r">
-  <button id="jvClose">Schließen</button>
+  <button id="bbClose">Schließen</button>
 </div>
 </div></div>
 
@@ -147,15 +154,15 @@ textarea{resize:vertical;min-height:54px}
 const $=s=>document.querySelector(s),rnd=Math.random,PI=Math.PI;
 
 const DEFAULT_STATIONS=[
-{t:"Station 1 – Natürliche Selektion",q:"Was sorgt dafür, dass sich Arten über Generationen an ihre Umwelt anpassen?",a:["Zufällige Wünsche der Tiere","Unterschiedlicher Fortpflanzungserfolg bei besser angepassten Merkmalen","Einmaliges Umfärben im Leben"],r:1,f:"Individuen mit vorteilhaften Merkmalen hinterlassen im Schnitt mehr Nachkommen."},
-{t:"Station 2 – Mutation & Rekombination",q:"Wie entstehen neue Genvarianten innerhalb einer Population?",a:["Durch Mutationen und Neukombination von Erbgut","Durch reines Training im Fitnessstudio","Nur durch Klimawandel"],r:0,f:"Mutationen verändern DNA-Sequenzen, Rekombination mischt vorhandene Allele neu."},
-{t:"Station 3 – Tarnung (Mimese & Tarntracht)",q:"Welchen Vorteil bringt eine gute Tarnfarbe gegenüber Fressfeinden?",a:["Sie macht das Tier schneller","Sie erschwert das Entdecken durch Fressfeinde","Sie ersetzt die Nahrungssuche"],r:1,f:"Wer seltener entdeckt wird, überlebt eher und gibt seine Gene weiter."},
-{t:"Station 4 – Angepasstheit an den Lebensraum",q:"Was bezeichnet 'Angepasstheit' in der Biologie?",a:["Das bewusste Anlernen neuer Tricks","Die gute Abstimmung von Bau und Funktion auf Umweltbedingungen","Das Aussterben einer Art"],r:1,f:"Angepasstheit entsteht durch Selektion über viele Generationen."},
-{t:"Station 5 – Isolation & Artbildung",q:"Was begünstigt oft die Entstehung neuer Arten?",a:["Räumliche Trennung (Isolation) zweier Teilpopulationen","Ständiges Vermischen aller Individuen","Stillstand der Umwelt"],r:0,f:"Getrennte Populationen entwickeln sich durch getrennte Mutationen und Selektion auseinander."},
-{t:"Station 6 – Belege für Evolution",q:"Welcher Bereich liefert direkte Einblicke in frühere Lebewesen?",a:["Fossilienkunde (Paläontologie)","Nur Wetterberichte","Reine Zufallszahlen"],r:0,f:"Fossilien zeigen Übergangsformen und Veränderungen über lange Zeiträume."}
+{t:"Station 1",q:"Wodurch entstand Hip-Hop in den 1970ern in New York?",a:["Aus Blockpartys, DJing, Rap, Breakdance & Graffiti","Aus klassischer Opernmusik","Nur aus Radiosendungen in London"],r:0,f:"Hip-Hop entstand in der Bronx aus den vier Elementen MCing/Rap, DJing, Breakdance und Graffiti."},
+{t:"Station 2",q:"Was macht ein DJ beim Sampling und Beat-Bau?",a:["Er nutzt und kombiniert Ausschnitte aus bestehenden Tracks und Beats","Er stimmt nur Gitarrensaiten","Er schreibt Theaterstücke"],r:0,f:"DJs isolieren Breaks, loopen Beats und kombinieren Samples zu neuen Grooves."},
+{t:"Station 3",q:"Worauf achten Rapperinnen und Rapper beim Texten besonders?",a:["Auf Rhythmus, Flow, Reime und Inhalt/Storytelling","Nur auf feste Strophen ohne Takt","Auf das Spielen von Trompeten"],r:0,f:"Flow, Taktgefühl, Reimschemata und Botschaft prägen den Rap."},
+{t:"Station 4",q:"Was gehört typischerweise zu Breakdance / Breaking?",a:["Toprock, Footwork, Freezes und Powermoves zum Beat","Synchronschwimmen","Eiskunstlauf"],r:0,f:"Breaking verbindet akrobatische Bewegungen, Freezes und Footwork im Takt der Musik."},
+{t:"Station 5",q:"Was kennzeichnet Graffiti im Hip-Hop-Kontext?",a:["Schriftzüge/Tags, Throw-ups, Pieces und Stil-Entwicklung","Ölgemälde auf Leinwand","Töpferarbeiten"],r:0,f:"Graffiti entwickelte sich als visuelles Element der Hip-Hop-Kultur mit eigenen Stilen und Buchstabenformen."},
+{t:"Station 6",q:"Wie hat sich Hip-Hop weltweit verbreitet?",a:["Über Kassetten, MTV, Touren und später Streaming & Social Media","Gar nicht außerhalb eines Stadtteils","Nur über gedruckte Lexika"],r:0,f:"Durch Tonträger, Medien, Reisen und das Internet prägte Hip-Hop weltweit Musik, Mode und Sprache."}
 ];
 
-const QUIZ_STORAGE="evolution_museum_quizzes_v1";
+const QUIZ_STORAGE="hiphop_museum_quizzes_v1";
 function cloneDefaults(){return DEFAULT_STATIONS.map(d=>({t:d.t,q:d.q,a:[...d.a],r:d.r,f:d.f}))}
 function loadSavedQuizzes(){
  const base=cloneDefaults();
@@ -210,7 +217,7 @@ function emptySlotCanvas(labelText,subText){
  x.fillStyle="#ffb04a";x.font="700 42px Arial";x.textAlign="center";
  x.fillText(labelText,512,265);
  x.fillStyle="#a79f93";x.font="400 32px Arial";
- x.fillText(subText||"Antippen / Klicken, um Gruppenergebnis einzufügen",512,340);
+ x.fillText(subText||"Antippen / Klicken, um Bild einzufügen",512,340);
  return c;
 }
 
@@ -223,7 +230,7 @@ const wl=(w,x,z,r)=>{mesh(new THREE.PlaneGeometry(w,6),M(0x19191b,{roughness:.95
 wl(68,0,-13,0);wl(68,0,13,PI);wl(26,-34,0,PI/2);wl(26,34,0,-PI/2);
 for(let k=-1;k<=1;k++)mesh(box(68,.3,.3),M(0x070707),0,5.85,k*8);
 for(let k=-3;k<=3;k++)mesh(box(.3,.3,26),M(0x070707),k*10,5.85,0);
-{const c=cv(1024,512),x=c.getContext("2d");word(x,"EVOLUTION",512,230,140,["#ff7a00","#ff2a6d","#ffe94f"],"#111");word(x,"STATIONEN",512,440,140,["#2f6bff","#b84dff","#2ae0d0"],"#111");
+{const c=cv(1024,512),x=c.getContext("2d");word(x,"HIP HOP",512,230,145,["#ff7a00","#ff2a6d","#ffe94f"],"#111");word(x,"MUSEUM",512,440,145,["#2f6bff","#b84dff","#2ae0d0"],"#111");
  const m=mesh(new THREE.PlaneGeometry(11,5.5),new THREE.MeshBasicMaterial({map:tex(c),transparent:true,fog:false}),33.9,3.3,0);m.rotation.y=-PI/2}
 
 const slots=[];
@@ -232,7 +239,7 @@ const GX=[-22,-22,0,0,22,22],solids=[],foc=[],hot=[],pal=[0x2f6bff,0xb84dff,0xff
 function applyDataUrlToSlot(slot,dataUrl){
  slot.dataUrl=dataUrl||null;
  if(!dataUrl){
-  const c=emptySlotCanvas(STATIONS[slot.st].t,"Fläche "+(slot.idx+1)+" – Gruppenergebnis einfügen");
+  const c=emptySlotCanvas(STATIONS[slot.st].t,"Fläche "+(slot.idx+1)+" – Bild einfügen");
   slot.mat.map=tex(c);
   slot.mat.emissiveMap=null;
   slot.mat.emissiveIntensity=0;
@@ -255,28 +262,32 @@ function applyDataUrlToSlot(slot,dataUrl){
  im.src=dataUrl;
 }
 
+// 4 Bildflächen (slotIdx 0, 1, 2, 3) pro Station
+const SLOT_POS=[
+ {x:-5.6,y:3.6,w:3.2,h:1.9},
+ {x:-1.8,y:3.6,w:3.2,h:1.9},
+ {x:2.0,y:3.6,w:3.2,h:1.9},
+ {x:5.8,y:3.6,w:3.2,h:1.9}
+];
+
 STATIONS.forEach((d,i)=>{
  const s=i%2?-1:1,g=new THREE.Group(),gx=GX[i],W=(lx,lz)=>[gx+s*lx,-13*s+s*lz],blk=M(0x0b0b0c),
  sol=(lx,lz,hx,hz)=>{const[a,b]=W(lx,lz);solids.push([a-hx,a+hx,b-hz,b+hz])};
  g.position.set(gx,0,-13*s);g.rotation.y=s<0?PI:0;S.add(g);
 
- const mat0=M(0xffffff,{roughness:.8,emissive:0xffffff,emissiveIntensity:0});
- const m0=mesh(new THREE.PlaneGeometry(5.6,3.5),mat0,-2.8,2.9,.06,g);
- m0.userData={type:"slot",st:i,slotIdx:0};hot.push(m0);
- const s0={st:i,idx:0,mesh:m0,mat:mat0,dataUrl:null};
- applyDataUrlToSlot(s0,null);
- slots.push(s0);
-
- const mat1=M(0xffffff,{roughness:.8,emissive:0xffffff,emissiveIntensity:0});
- const m1=mesh(new THREE.PlaneGeometry(6.8,3.5),mat1,3.9,2.9,.06,g);
- m1.userData={type:"slot",st:i,slotIdx:1};hot.push(m1);
- const s1={st:i,idx:1,mesh:m1,mat:mat1,dataUrl:null};
- applyDataUrlToSlot(s1,null);
- slots.push(s1);
+ SLOT_POS.forEach((sp,idx)=>{
+  const mat=M(0xffffff,{roughness:.8,emissive:0xffffff,emissiveIntensity:0});
+  const m=mesh(new THREE.PlaneGeometry(sp.w,sp.h),mat,sp.x,sp.y,.06,g);
+  m.userData={type:"slot",st:i,slotIdx:idx};
+  hot.push(m);
+  const sl={st:i,idx,mesh:m,mat,dataUrl:null};
+  applyDataUrlToSlot(sl,null);
+  slots.push(sl);
+ });
 
  mesh(box(2.4,.9,1.8),blk,1.4,.45,3.4,g);sol(1.4,3.4,1.2,.9);
  const glass=mesh(box(2.4,1.1,1.8),M(0x9fd0ff,{transparent:true,opacity:.13,roughness:.05}),1.4,1.45,3.4,g);
- glass.userData={type:"slot",st:i,slotIdx:1};hot.push(glass);
+ glass.userData={type:"slot",st:i,slotIdx:0};hot.push(glass);
  mesh(box(3,.45,1.2),blk,4.6,.225,6.4,g);sol(4.6,6.4,1.5,.6);
 
  mesh(cyl(.28,.22,.5),M(0x1a1a1a),-6.3,.25,1.2,g);
@@ -286,27 +297,27 @@ STATIONS.forEach((d,i)=>{
  for(let k=0;k<3;k++){mesh(cyl(.1,.14,.35,8),M(0x050505),-2+k*3.4,5.75,3.2,g);mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffe2b0}),-2+k*3.4,5.55,3.2,g)}
  foc.push(W(1.4,5.2))});
 
-// JARVIS 3D-Guide in der Halle
-const jarvisPos={x:-11,z:0};
+// Bob 3D-Avatar in der Halle
+const bobPos={x:-11,z:0};
 {
- const jg=new THREE.Group();
- jg.position.set(jarvisPos.x,0,jarvisPos.z);
- const body=mesh(cyl(.34,.4,1.3,16),M(0x2ae0d0,{roughness:.25,metalness:.5,emissive:0x0b3b38,emissiveIntensity:.4}),0,.65,0,jg);
- const head=mesh(new THREE.SphereGeometry(.28,16,14),M(0x88e5ff,{roughness:.2,metalness:.4,emissive:0x14485c,emissiveIntensity:.5}),0,1.58,0,jg);
- body.userData={type:"jarvis"};head.userData={type:"jarvis"};
+ const bg=new THREE.Group();
+ bg.position.set(bobPos.x,0,bobPos.z);
+ const body=mesh(cyl(.34,.4,1.3,16),M(0xffb04a,{roughness:.25,metalness:.4,emissive:0x4a2c08,emissiveIntensity:.35}),0,.65,0,bg);
+ const head=mesh(new THREE.SphereGeometry(.28,16,14),M(0xffe099,{roughness:.25,metalness:.3,emissive:0x4a3408,emissiveIntensity:.4}),0,1.58,0,bg);
+ body.userData={type:"bob"};head.userData={type:"bob"};
  hot.push(body,head);
  const c=cv(256,64),x=c.getContext("2d");
- x.fillStyle="rgba(10,20,26,.9)";x.fillRect(0,0,256,64);
- x.strokeStyle="#2ae0d0";x.lineWidth=3;x.strokeRect(2,2,252,60);
- x.fillStyle="#2ae0d0";x.font="700 32px Arial";x.textAlign="center";x.fillText("JARVIS",128,43);
+ x.fillStyle="rgba(22,18,12,.92)";x.fillRect(0,0,256,64);
+ x.strokeStyle="#ffb04a";x.lineWidth=3;x.strokeRect(2,2,252,60);
+ x.fillStyle="#ffb04a";x.font="700 32px Arial";x.textAlign="center";x.fillText("BOB",128,43);
  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(c),transparent:true}));
- spr.position.set(0,2.12,0);spr.scale.set(1.7,.42,1);jg.add(spr);
- S.add(jg);
- solids.push([jarvisPos.x-.45,jarvisPos.x+.45,jarvisPos.z-.45,jarvisPos.z+.45]);
+ spr.position.set(0,2.12,0);spr.scale.set(1.7,.42,1);bg.add(spr);
+ S.add(bg);
+ solids.push([bobPos.x-.45,bobPos.x+.45,bobPos.z-.45,bobPos.z+.45]);
 }
 
 // Steuerung & iPad Touch Joystick
-const keys={},T={},mv={x:0,y:0},done=new Set();let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1,nearJarvis=false;
+const keys={},T={},mv={x:0,y:0},done=new Set();let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1,nearBob=false;
 P.set(-30,1.7,(rnd()-.5)*4);C.rotation.order="YXZ";
 addEventListener("keydown",e=>{
  const tag=document.activeElement.tagName;
@@ -338,7 +349,7 @@ function pickTarget(cx,cy){
  mp.set(cx/innerWidth*2-1,-cy/innerHeight*2+1);RC.setFromCamera(mp,C);
  const h=RC.intersectObjects(hot)[0];
  if(!h||h.distance>18)return null;
- if(h.object.userData.type==="jarvis")return {kind:"jarvis"};
+ if(h.object.userData.type==="bob")return {kind:"bob"};
  const {st,slotIdx}=h.object.userData;
  const sl=slots.find(s=>s.st===st&&s.idx===slotIdx);
  return sl?{kind:"slot",slot:sl}:null;
@@ -347,7 +358,7 @@ el.onpointerup=e=>{
  const p=T[e.pointerId];
  if(p&&run&&!modal&&performance.now()-p.t<450&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<12){
   const tgt=pickTarget(e.clientX,e.clientY);
-  if(tgt?.kind==="jarvis")openJarvis();
+  if(tgt?.kind==="bob")openBob();
   else if(tgt?.kind==="slot")openSlotModal(tgt.slot);
  }
  el.onpointercancel(e)
@@ -363,22 +374,23 @@ function closeAllModals(){
  modal=false;
  $("#q").hidden=true;
  $("#gl").hidden=true;
- $("#jv").hidden=true;
+ $("#bb").hidden=true;
 }
 
-// Stations-Fenster: Bild, Speichern & Bearbeiten
-const KEY_STORAGE="jarvis_gemini_key_v1";
-const MODEL_STORAGE="jarvis_gemini_model_v1";
-$("#stationApiKey").value=localStorage.getItem(KEY_STORAGE)||"";
+// Stations-Fenster: 4 Bildflächen + Quiz bearbeiten & speichern
+const KEY_STORAGE="bob_gemini_key_v1";
+const MODEL_STORAGE="bob_gemini_model_v1";
+$("#bobApiKey").value=localStorage.getItem(KEY_STORAGE)||"";
 const savedModel=localStorage.getItem(MODEL_STORAGE);
-if(savedModel&&$("#stationModelSel").querySelector(`option[value="${savedModel}"]`)){
- $("#stationModelSel").value=savedModel;
+if(savedModel&&$("#bobModelSel").querySelector(`option[value="${savedModel}"]`)){
+ $("#bobModelSel").value=savedModel;
 }
-$("#stationModelSel").onchange=()=>{
- localStorage.setItem(MODEL_STORAGE,$("#stationModelSel").value);
+$("#bobModelSel").onchange=()=>{
+ localStorage.setItem(MODEL_STORAGE,$("#bobModelSel").value);
 };
-$("#stationApiKey").onchange=()=>{
- localStorage.setItem(KEY_STORAGE,$("#stationApiKey").value.trim());
+$("#saveBobKeyBtn").onclick=()=>{
+ localStorage.setItem(KEY_STORAGE,$("#bobApiKey").value.trim());
+ $("#bobOut").textContent="API-Key lokal gespeichert.";
 };
 
 let activeSlot=null,fin=0;
@@ -393,7 +405,7 @@ function fillQuizEditor(stIdx){
 }
 function renderSlotModal(){
  if(!activeSlot)return;
- $("#gt").textContent=STATIONS[activeSlot.st].t+" · Fläche "+(activeSlot.idx+1);
+ $("#gt").textContent=STATIONS[activeSlot.st].t+" · Fläche "+(activeSlot.idx+1)+" von 4";
  if(activeSlot.dataUrl){
   $("#gimg").src=activeSlot.dataUrl;
   $("#gimg").hidden=false;
@@ -435,7 +447,7 @@ $("#gclear").onclick=()=>{
 };
 $("#gswitch").onclick=()=>{
  if(!activeSlot)return;
- const nextIdx=activeSlot.idx===0?1:0;
+ const nextIdx=(activeSlot.idx+1)%4;
  activeSlot=slots.find(s=>s.st===activeSlot.st&&s.idx===nextIdx)||activeSlot;
  renderSlotModal();
 };
@@ -451,7 +463,7 @@ function applyAndSaveQuiz(idx,newData,statusMsg){
  persistQuizzes();
  done.delete(idx);
  hud();
- fillQuizEditor(idx);
+ if(activeSlot&&activeSlot.st===idx)fillQuizEditor(idx);
  sendQuizUpdate(idx);
  if(statusMsg)$("#stationAiStatus").textContent=statusMsg;
 }
@@ -479,31 +491,51 @@ $("#resetStationQuizBtn").onclick=()=>{
  applyAndSaveQuiz(idx,{q:def.q,a:[...def.a],r:def.r,f:def.f},"Standard-Quiz wiederhergestellt und gespeichert.");
 };
 
-$("#stationGenQuizBtn").onclick=async()=>{
- if(!activeSlot)return;
- const idx=activeSlot.st;
- const model=($("#stationModelSel").value||"gemini-3.5-flash-lite").trim();
- const key=($("#stationApiKey").value||localStorage.getItem(KEY_STORAGE)||"").trim();
+// Bob: Alle 4 Fotos einer Station auf einmal scannen
+function openBob(){
+ const sel=$("#bobStationSel");
+ sel.innerHTML=STATIONS.map((s,i)=>`<option value="${i}">${s.t}</option>`).join("");
+ if(cur>=0)sel.value=String(cur);
+ modal=true;
+ $("#bb").hidden=false;
+}
+$("#bbClose").onclick=closeAllModals;
+
+$("#bobTipBtn").onclick=()=>{
+ const idx=Number($("#bobStationSel").value)||0;
+ $("#bobOut").textContent="Tipp zu "+STATIONS[idx].t+":\n"+STATIONS[idx].f;
+};
+
+$("#bobScanAllBtn").onclick=async()=>{
+ const idx=Number($("#bobStationSel").value)||0;
+ const model=($("#bobModelSel").value||"gemini-3.5-flash-lite").trim();
+ const key=($("#bobApiKey").value||localStorage.getItem(KEY_STORAGE)||"").trim();
  if(key)localStorage.setItem(KEY_STORAGE,key);
  if(!key){
-  $("#stationAiStatus").textContent="Kein API-Key eingetragen. Du kannst das Quiz aber oben auch direkt selbst eintippen und speichern.";
+  $("#bobOut").textContent="Bitte zuerst oben deinen Gemini API-Key speichern.";
   return;
  }
- const srcSlot=activeSlot.dataUrl?activeSlot:slots.find(s=>s.st===idx&&s.dataUrl);
- if(!srcSlot||!srcSlot.dataUrl){
-  $("#stationAiStatus").textContent="An dieser Station ist noch kein Bild eingefügt.";
+ const stSlots=slots.filter(s=>s.st===idx).sort((a,b)=>a.idx-b.idx);
+ const imageParts=[];
+ stSlots.forEach(sl=>{
+  if(!sl.dataUrl)return;
+  const match=sl.dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+  if(match){
+   imageParts.push({inline_data:{mime_type:match[1],data:match[2]}});
+  }
+ });
+ if(!imageParts.length){
+  $("#bobOut").textContent=`An ${STATIONS[idx].t} ist noch kein Foto eingefügt. Lade an den Flächen 1–4 Fotos hoch und starte den Scan erneut.`;
   return;
  }
- const match=srcSlot.dataUrl.match(/^data:([^;]+);base64,(.+)$/);
- if(!match){$("#stationAiStatus").textContent="Bildformat konnte nicht gelesen werden.";return}
- $("#stationAiStatus").textContent=`Erstelle Quiz mit ${model}...`;
+ $("#bobOut").textContent=`Bob scannt ${imageParts.length} Foto(s) von ${STATIONS[idx].t} mit ${model}...`;
  try{
-  const prompt=`Analysiere dieses Unterrichtsbild für "${STATIONS[idx].t}". Erstelle genau eine passende Multiple-Choice-Frage auf Deutsch mit 3 kurzen Antworten. Antworte NUR als reines JSON ohne Markdown in diesem Format: {"q":"...","a":["Antwort 1","Antwort 2","Antwort 3"],"r":0,"f":"Kurze Erklärung"}`;
+  const prompt=`Du bist Bob, ein Helfer im Hip-Hop-Museum. Analysiere alle ${imageParts.length} hochgeladenen Bilder von "${STATIONS[idx].t}" zusammen als Gesamtergebnis. Erstelle genau eine passende Multiple-Choice-Quizfrage auf Deutsch mit 3 kurzen Antworten. Antworte NUR als reines JSON ohne Markdown in diesem Format: {"q":"...","a":["Antwort 1","Antwort 2","Antwort 3"],"r":0,"f":"Kurze Erklärung"}`;
   const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
-    contents:[{parts:[{text:prompt},{inline_data:{mime_type:match[1],data:match[2]}}]}]
+    contents:[{parts:[{text:prompt},...imageParts]}]
    })
   });
   const json=await resp.json();
@@ -514,26 +546,12 @@ $("#stationGenQuizBtn").onclick=async()=>{
   const ans=[parsed.a[0]||"Antwort 1",parsed.a[1]||"Antwort 2",parsed.a[2]||"Antwort 3"];
   applyAndSaveQuiz(
    idx,
-   {q:parsed.q,a:ans,r:Number(parsed.r)||0,f:parsed.f||""},
-   `Quiz erstellt & gespeichert! Du kannst es noch anpassen oder direkt starten.`
+   {q:parsed.q,a:ans,r:Number(parsed.r)||0,f:parsed.f||""}
   );
+  $("#bobOut").textContent=`Bob hat ${imageParts.length} Foto(s) von ${STATIONS[idx].t} gescannt und das Quiz gespeichert!\n\nFrage: ${parsed.q}\nAntworten: ${ans.join(" | ")}\n\nDu kannst es jetzt direkt an ${STATIONS[idx].t} spielen.`;
  }catch(err){
-  $("#stationAiStatus").textContent="Fehler: "+err.message;
+  $("#bobOut").textContent="Fehler bei Bob: "+err.message;
  }
-};
-
-// JARVIS (nur Tipps zur gewählten Station)
-function openJarvis(){
- const sel=$("#jarvisStationSel");
- sel.innerHTML=STATIONS.map((s,i)=>`<option value="${i}">${s.t}</option>`).join("");
- if(cur>=0)sel.value=String(cur);
- modal=true;
- $("#jv").hidden=false;
-}
-$("#jvClose").onclick=closeAllModals;
-$("#jarvisTipBtn").onclick=()=>{
- const idx=Number($("#jarvisStationSel").value)||0;
- $("#jarvisOut").textContent="Tipp zu "+STATIONS[idx].t+":\n"+STATIONS[idx].f;
 };
 
 // Multiplayer (PeerJS)
@@ -547,11 +565,11 @@ function makeAvatar(id,name,color){
  mesh(new THREE.SphereGeometry(.26,14,12),M(0xf2c28b,{roughness:.6}),0,1.52,0,grp);
  const c=cv(256,64),x=c.getContext("2d");
  x.fillStyle="rgba(12,12,14,.82)";x.fillRect(0,0,256,64);
- x.fillStyle="#fff";x.font="700 30px Arial";x.textAlign="center";x.fillText(name||"Schüler",128,43);
+ x.fillStyle="#fff";x.font="700 30px Arial";x.textAlign="center";x.fillText(name||"Gruppe",128,43);
  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(c),transparent:true}));
  spr.position.set(0,2.05,0);spr.scale.set(1.6,.4,1);grp.add(spr);
  S.add(grp);
- const obj={grp,name:name||"Schüler",color,tx:-30,tz:0,tyaw:0};
+ const obj={grp,name:name||"Gruppe",color,tx:-30,tz:0,tyaw:0};
  avatars.set(id,obj);
  updateMpHud();
  return obj;
@@ -714,7 +732,7 @@ function netSync(now){
 function hud(){$("#h").innerHTML=STATIONS.map((_,i)=>`<i class="${done.has(i)?"f":""}"></i>`).join("")+`&nbsp;${done.size}/6`}
 function act(){
  if(!run||modal)return;
- if(nearJarvis){openJarvis();return}
+ if(nearBob){openBob();return}
  if(cur>=0)ask(cur);
 }
 function ask(i){const d=STATIONS[i];modal=true;$("#qt").textContent=d.t;$("#qq").textContent=d.q;$("#qf").textContent="";
@@ -739,11 +757,11 @@ let last=0;
   av.grp.rotation.y=av.tyaw;
  });
  if(run)netSync(t);
- nearJarvis=Math.hypot(jarvisPos.x-P.x,jarvisPos.z-P.z)<4.5;
+ nearBob=Math.hypot(bobPos.x-P.x,bobPos.z-P.z)<4.5;
  cur=-1;foc.forEach(([x,z],i)=>{if(Math.hypot(x-P.x,z-P.z)<5.5)cur=i});
- const p=$("#p");p.hidden=!(run&&!modal&&(nearJarvis||cur>=0));
+ const p=$("#p");p.hidden=!(run&&!modal&&(nearBob||cur>=0));
  if(!p.hidden){
-  if(nearJarvis)p.textContent="JARVIS öffnen"+(innerWidth>700?": E drücken":": antippen");
+  if(nearBob)p.textContent="Bob öffnen"+(innerWidth>700?": E drücken":": antippen");
   else p.textContent=(done.has(cur)?"✓ ":"")+STATIONS[cur].t+(innerWidth>700?": E drücken":": antippen");
  }
  RN.render(S,C)})(0);
