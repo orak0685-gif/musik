@@ -39,13 +39,13 @@ button:focus-visible{outline:2px solid var(--hot)}
   </div>
   <div id="joinWrap" hidden style="margin-top:8px">
     <label for="mpCode">Raum-Code vom Host</label>
-    <input id="mpCode" maxlength="20" placeholder="z. B. ms48-a7x9">
+    <input id="mpCode" maxlength="20" placeholder="z. B. ms48">
   </div>
   <p id="mpStatus" style="font-size:13px;margin-top:8px">Bereit.</p>
 </div>
-<button class="go" id="go">Ausstellung betreten</button></div></div>
-<div class="o" id="q" hidden><div class="b"><p id="qt"></p><h2 id="qq" style="margin:4px 0;font-size:20px"></h2><div id="qa"></div><p id="qf" style="color:var(--ink)"></p><button id="qc">Weiter</button></div></div>
-<div class="o" id="gl" hidden><div class="b" style="max-width:940px"><p id="gt" style="margin:0 0 8px"></p><canvas id="gc" width="960" height="480"></canvas><img id="gimg" alt="" hidden><p id="gcap" style="color:var(--ink);margin:10px 0 0"></p><p style="margin:2px 0 10px;font-size:13px"><span id="gmode">Gezeichnete Illustration</span> · <span id="gn"></span></p><div class="r"><button id="gp">Zurück</button><button id="gx">Weiter</button><button id="gw">Web-Foto / Zeichnung</button><button id="gwn">Anderes Web-Foto</button><button class="go" id="gq" style="margin:0">Zur Quizfrage</button><button id="gz">Schließen</button></div></div></div>
+<button type="button" class="go" id="go">Ausstellung betreten</button></div></div>
+<div class="o" id="q" hidden><div class="b"><p id="qt"></p><h2 id="qq" style="margin:4px 0;font-size:20px"></h2><div id="qa"></div><p id="qf" style="color:var(--ink)"></p><button type="button" id="qc">Weiter</button></div></div>
+<div class="o" id="gl" hidden><div class="b" style="max-width:940px"><p id="gt" style="margin:0 0 8px"></p><canvas id="gc" width="960" height="480"></canvas><img id="gimg" alt="" hidden><p id="gcap" style="color:var(--ink);margin:10px 0 0"></p><p style="margin:2px 0 10px;font-size:13px"><span id="gmode">Gezeichnete Illustration</span> · <span id="gn"></span></p><div class="r"><button type="button" id="gp">Zurück</button><button type="button" id="gx">Weiter</button><button type="button" id="gw">Web-Foto / Zeichnung</button><button type="button" id="gwn">Anderes Web-Foto</button><button type="button" class="go" id="gq" style="margin:0">Zur Quizfrage</button><button type="button" id="gz">Schließen</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -69,6 +69,11 @@ q:"Wo verschmolz Graffiti mit Rap, DJing und Breakdance?",a:["In der Bronx","In 
 {t:"Graffiti-Arten",w:"",c:["#2fd36b","#2f6bff","#b84dff"],o:"#111",qWeb:"graffiti mural piece wall",
 i:[["Tag & Throw-up","Der Tag ist die schnelle, einfarbige Unterschrift des Sprayers. Ein Throw-up sind schnell gesprühte, meist zweifarbige Buchstaben mit runden Formen (Bubble Style)."],["Piece","Aufwendiger, mehrfarbiger Schriftzug (Masterpiece) mit Schattierungen, Effekten und Hintergrund."],["Character & Mural","Comicartige Figuren (Character) oder großflächige, oft fotorealistische Wandgemälde (Murals)."]],
 q:"Wie heißt ein aufwendiger, mehrfarbiger Schriftzug mit Schattierungen?",a:["Tag","Throw-up","Piece"],r:2,f:"Ein Tag ist dagegen nur die schnelle Unterschrift."}]];
+
+// Zustandsvariablen ganz oben definieren
+const keys={},T={},mv={x:0,y:0},done=new Set();
+let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1;
+let peer=null,myId="",isHost=false,roomCode="",conns=[],peers=new Map();
 
 const RN=new THREE.WebGLRenderer({antialias:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(70,1,.1,90),P=C.position,el=RN.domElement;
 RN.outputEncoding=THREE.sRGBEncoding;RN.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(el);
@@ -159,7 +164,6 @@ D.forEach((d,i)=>{
  foc.push(W(1.4,5.2))});
 
 // Multiplayer (PeerJS)
-let peer=null,myId="",isHost=false,roomCode="",conns=[],peers=new Map();
 function makeAvatar(colorHex,labelText){
  const grp=new THREE.Group();
  mesh(cyl(.28,.34,1.15,14),M(colorHex,{roughness:.5}),0,.58,0,grp);
@@ -219,27 +223,31 @@ function attachConn(c){
  });
 }
 function myName(){return ($("#mpName").value.trim()||"Spieler")}
-function shortCode(){return "ms-"+Math.random().toString(36).slice(2,7)}
+function shortCode(){return "ms"+Math.random().toString(36).slice(2,6)}
 function initMultiplayer(mode,codeInput){
- if(mode==="solo"){roomCode="";$("#mpStatus").textContent="Solo-Modus aktiv.";return}
- if(typeof Peer==="undefined"){$("#mpStatus").textContent="PeerJS nicht geladen – Solo aktiv.";return}
- isHost=(mode==="host");
- roomCode=isHost?shortCode():codeInput.trim();
- const peerId=isHost?roomCode:undefined;
- peer=new Peer(peerId);
- peer.on("open",id=>{
-  myId=id;
-  $("#mpStatus").textContent=isHost?("Raum offen: "+roomCode):("Verbunden als "+id);
-  if(!isHost){
-   const c=peer.connect(roomCode);
-   attachConn(c);
-  }
-  hud();
- });
- peer.on("connection",c=>attachConn(c));
- peer.on("error",err=>{
-  $("#mpStatus").textContent="Verbindungshinweis: "+(err&&err.type?err.type:"Fehler");
- });
+ try{
+  if(mode==="solo"){roomCode="";$("#mpStatus").textContent="Solo-Modus aktiv.";return}
+  if(typeof Peer==="undefined"){$("#mpStatus").textContent="PeerJS nicht geladen – Solo aktiv.";return}
+  isHost=(mode==="host");
+  roomCode=isHost?shortCode():codeInput.trim().toLowerCase();
+  const peerId=isHost?roomCode:undefined;
+  peer=new Peer(peerId);
+  peer.on("open",id=>{
+   myId=id;
+   $("#mpStatus").textContent=isHost?("Raum offen: "+roomCode):("Verbunden als "+id);
+   if(!isHost){
+    const c=peer.connect(roomCode);
+    attachConn(c);
+   }
+   hud();
+  });
+  peer.on("connection",c=>attachConn(c));
+  peer.on("error",err=>{
+   $("#mpStatus").textContent="Hinweis: "+(err&&err.type?err.type:"Offline");
+  });
+ }catch(e){
+  $("#mpStatus").textContent="Solo aktiv.";
+ }
 }
 setInterval(()=>{
  if(!peer||!myId||!run)return;
@@ -247,7 +255,6 @@ setInterval(()=>{
 },70);
 
 // Steuerung
-const keys={},T={},mv={x:0,y:0},done=new Set();let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1;
 P.set(-30,1.7,0);C.rotation.order="YXZ";
 addEventListener("keydown",e=>{keys[e.code]=1;if(e.code=="KeyE")act();if(e.code=="Escape"&&modal)$("#gl").hidden?shut():shutG();if(!$("#gl").hidden){if(e.code=="ArrowRight")gal(gi,gk+1);if(e.code=="ArrowLeft")gal(gi,gk-1)}});
 addEventListener("keyup",e=>keys[e.code]=0);
@@ -353,7 +360,7 @@ function shutG(){modal=false;webMode=false;$("#gimg").hidden=true;$("#gc").hidde
 // Quiz & HUD
 function hud(){
  const totalPlayers=1+peers.size;
- const codeHtml=roomCode?` <button id="roomBadge" title="Code kopieren">Code: ${roomCode} (${totalPlayers} Spieler)</button>`:"";
+ const codeHtml=roomCode?` <button type="button" id="roomBadge" title="Code kopieren">Code: ${roomCode} (${totalPlayers} Spieler)</button>`:"";
  $("#h").innerHTML=D.map((_,i)=>`<i class="${done.has(i)?"f":""}"></i>`).join("")+`&nbsp;${done.size}/6 Stempel`+codeHtml;
  const rb=$("#roomBadge");
  if(rb)rb.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(roomCode);rb.textContent="Kopiert: "+roomCode};
@@ -361,7 +368,7 @@ function hud(){
 function act(){if(run&&!modal&&cur>=0)ask(cur)}
 function ask(i){const d=D[i];modal=true;$("#qt").textContent="Station "+(i+1)+": "+d.t;$("#qq").textContent=d.q;$("#qf").textContent="";
  const a=$("#qa");a.innerHTML="";
- d.a.forEach((t,k)=>{const b=document.createElement("button");b.textContent=t;
+ d.a.forEach((t,k)=>{const b=document.createElement("button");b.type="button";b.textContent=t;
   b.onclick=()=>{if(k==d.r){b.className="ok";done.add(i);$("#qf").textContent="Richtig! Stempel erhalten. "+d.f;hud()}else{b.className="no";$("#qf").textContent="Nicht ganz – lies noch einmal an der Wand nach."}};a.append(b)});
  $("#q").hidden=false}
 function shut(){modal=false;$("#q").hidden=true;
