@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Graffiti Museum Münster – Multiplayer</title>
+<html lang="de"><head><meta charset="utf-8"><title>Graffiti Museum Münster – Eigene Bilder</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#121213;--card:#1c1c1e;--ink:#ece4d8;--dim:#a79f93;--hot:#ffb04a;--ok:#5fd68a;--no:#ff5a4d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -24,11 +24,12 @@ input{font:inherit;color:var(--ink);background:#121214;border:1px solid #444;bor
 #h i{width:11px;height:11px;border-radius:50%;border:2px solid var(--dim)}#h i.f{background:var(--hot);border-color:var(--hot)}
 #mpHud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:3;display:flex;gap:8px;align-items:center;background:rgba(12,12,13,.78);padding:8px 12px;border-radius:20px;font-size:13px;border:1px solid #333}
 #p{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:50%;transform:translateX(-50%);z-index:3;background:rgba(12,12,13,.9);border-color:var(--hot);text-align:center;max-width:90vw}
-#gc{position:static;width:100%;height:auto;touch-action:auto;border-radius:10px;display:block;background:#000}
-.r{display:flex;gap:8px;flex-wrap:wrap}
+#gimg{max-width:100%;max-height:52vh;width:auto;height:auto;border-radius:10px;display:block;margin:0 auto;background:#0d0d10;object-fit:contain}
+.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #joy{position:fixed;width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,176,74,.5);background:rgba(255,255,255,.06);pointer-events:none;z-index:2;transform:translate(-50%,-50%)}
 #joyKnob{position:absolute;left:50%;top:50%;width:36px;height:36px;border-radius:50%;background:rgba(255,176,74,.75);transform:translate(-50%,-50%)}
 </style></head><body>
+<input type="file" id="imgPicker" accept="image/*" hidden>
 <div id="h"></div>
 <div id="mpHud"><span id="mpStatus">Offline (Solo)</span><button id="copyCodeBtn" hidden style="padding:4px 8px;font-size:12px">Code kopieren</button></div>
 <button id="p" hidden></button>
@@ -36,7 +37,7 @@ input{font:inherit;color:var(--ink);background:#121214;border:1px solid #444;bor
 
 <div class="o" id="s"><div class="b">
 <h1>Graffiti Museum</h1>
-<p id="sp">Münster – begehbare 3D-Ausstellung mit 6 Stationen. Lies die Wandtexte und beantworte an jeder Station eine Frage.</p>
+<p id="sp">Münster – 6 Stationen mit freien Bildflächen. Tippe auf eine Fläche an der Wand, um dein eigenes Bild einzufügen.</p>
 
 <div class="sec">
   <b>1. Dein Name & Klasse-Multiplayer (kostenlos):</b>
@@ -51,37 +52,40 @@ input{font:inherit;color:var(--ink);background:#121214;border:1px solid #444;bor
   <p id="mpInfo" style="font-size:13px;margin:6px 0 0;color:var(--hot)"></p>
 </div>
 
-<p style="font-size:14px"><b>iPad / Handy:</b> links ziehen = gehen, rechts ziehen = umsehen, Wand/Button antippen<br>
+<p style="font-size:14px"><b>iPad / Handy:</b> links ziehen = gehen, rechts ziehen = umsehen, Bildfläche antippen = Bild einfügen/ansehen<br>
 <b>PC:</b> W A S D = gehen, Maus ziehen = umsehen, E = Quiz</p>
 <button class="go" id="go" style="width:100%">Ohne Multiplayer starten</button>
 </div></div>
 
 <div class="o" id="q" hidden><div class="b"><p id="qt"></p><h2 id="qq" style="margin:4px 0;font-size:20px"></h2><div id="qa"></div><p id="qf" style="color:var(--ink)"></p><button id="qc">Weiter</button></div></div>
-<div class="o" id="gl" hidden><div class="b" style="max-width:940px"><p id="gt" style="margin:0 0 8px"></p><canvas id="gc" width="960" height="480"></canvas><p id="gcap" style="color:var(--ink);margin:10px 0 0"></p><p style="margin:2px 0 10px;font-size:13px">Gezeichnete Illustrationen, keine Fotos. <span id="gn"></span></p><div class="r"><button id="gp">Zurück</button><button id="gx">Weiter</button><button class="go" id="gq" style="margin:0">Zur Quizfrage</button><button id="gz">Schließen</button></div></div></div>
+
+<div class="o" id="gl" hidden><div class="b" style="max-width:820px">
+<p id="gt" style="margin:0 0 10px;font-weight:700;color:var(--ink)"></p>
+<img id="gimg" alt="Eigenes Bild" hidden>
+<p id="gempty" style="text-align:center;padding:36px 16px;background:#121215;border-radius:10px;border:1px dashed #444">Noch kein eigenes Bild eingefügt.</p>
+<div class="r">
+  <button class="go" id="gupload" style="margin:0">Eigenes Bild einfügen</button>
+  <button id="gclear">Bild entfernen</button>
+  <button id="gswitch">Andere Fläche an Station</button>
+  <button id="gq">Zur Station-Frage</button>
+  <button id="gz">Schließen</button>
+</div>
+</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),rnd=Math.random,PI=Math.PI;
-const D=[
-{t:"Legales Graffiti",w:"PEACE",c:["#2f6bff","#b84dff","#ffd21f"],o:"#111",
-i:[["Erlaubnis","Sprühen mit ausdrücklicher Zustimmung des Eigentümers oder auf offiziell freigegebenen städtischen Flächen (Halls of Fame)."],["Bereiche","Freies Üben, Jugendprojekte sowie bezahlte Auftragsarbeiten (Murals) für Städte, Unternehmen oder Privatpersonen."],["Regeln","Flächengrenzen einhalten, Müll mitnehmen und keine frischen oder aufwendigen Bilder anderer Künstler übermalen."]],
-q:"Was gehört zu den Regeln beim legalen Sprühen?",a:["Frische Bilder anderer übermalen","Flächengrenzen einhalten und Müll mitnehmen","Nur nachts sprühen"],r:1,f:"Auch bezahlte Murals für Städte und Firmen sind legal."},
-{t:"Illegales Graffiti",w:"RISK",c:["#ffffff","#d4d4d4"],o:"#e11d1d",
-i:[["Straftat","Unbefugtes Besprühen oder Zerkratzen fremden Eigentums gilt als Sachbeschädigung (§ 303 StGB)."],["Folgen","Neben Geld- oder Freiheitsstrafen drohen hohe Schadensersatzforderungen für die Reinigung – sie verjähren erst nach 30 Jahren."],["Gefahren","An Bahnanlagen besteht Lebensgefahr durch Züge und Hochspannung (15.000 Volt)."]],
-q:"Welche Spannung liegt an Bahn-Oberleitungen an?",a:["230 Volt","15.000 Volt","1.500 Volt"],r:1,f:"Illegales Sprühen an Gleisen kann tödlich enden."},
-{t:"Graffiti-Werkzeuge",w:"CANS",c:["#ff7a00","#ffd21f","#2ae0d0"],o:"#111",
-i:[["Sprühdosen","Spezielle Künstler-Dosen (z. B. Montana, Molotow) mit regulierbarem Druck für hohe Deckkraft."],["Caps (Sprühköpfe)","Wechselbare Aufsätze – Skinny Caps für feine Linien, Fat Caps zum schnellen Ausfüllen großer Flächen."],["Marker & Schutz","Breite Lack- oder Tuschemarker für Tags sowie Aktivkohle-Atemschutzmasken und Nitril-Handschuhe gegen Dämpfe."]],
-q:"Welche Caps nutzt du für feine Linien?",a:["Fat Caps","Skinny Caps","Gar keine"],r:1,f:"Fat Caps füllen dagegen große Flächen schnell."},
-{t:"Graffiti in Münster",w:"MS 48",c:["#2fd36b","#2f6bff","#ffffff"],o:"#111",
-i:[["Legale Wände","Offiziell erlaubt an der Stützmauer am Industrieweg und unter der Brücke Westhoffstraße/Kinderbach, geduldet am Kulturareal Hawerkamp."],["Szene & Crews","Bekannte Namen: EQT Crew, Netzwerk 481 sowie die Kollektive Lackaffen, Studio Auckz und Meradookie."],["Nachwuchs","Regelmäßige Jugend-AGs (z. B. im Paul-Gerhardt-Haus) und Workshops vermitteln legal den Einstieg."]],
-q:"Wo ist Sprühen in Münster offiziell erlaubt?",a:["Prinzipalmarkt","Stützmauer am Industrieweg","Aasee-Promenade"],r:1,f:"Am Hawerkamp wird Graffiti geduldet."},
-{t:"Geschichte & Hip-Hop",w:"BRONX",c:["#ff2a6d","#ffa21f","#ffe94f"],o:"#111",
-i:[["Ursprung","Ende der 1960er/Anfang der 1970er in Philadelphia und New York (Pioniere: Cornbread und TAKI 183), zunächst unabhängig von Musik."],["Verschmelzung","Mitte der 1970er verband sich das Sprühen in der Bronx mit Rap, DJing und Breakdance zu den vier Elementen des Hip-Hop."],["Durchbruch","Filme wie Wild Style und Style Wars (beide 1983) brachten die Kultur weltweit und nach Deutschland."]],
-q:"Wo verschmolz Graffiti mit Rap, DJing und Breakdance?",a:["In der Bronx","In Berlin","In Paris"],r:0,f:"Daraus entstanden die vier Elemente des Hip-Hop."},
-{t:"Graffiti-Arten",w:"",c:["#2fd36b","#2f6bff","#b84dff"],o:"#111",
-i:[["Tag & Throw-up","Der Tag ist die schnelle, einfarbige Unterschrift des Sprayers. Ein Throw-up sind schnell gesprühte, meist zweifarbige Buchstaben mit runden Formen (Bubble Style)."],["Piece","Aufwendiger, mehrfarbiger Schriftzug (Masterpiece) mit Schattierungen, Effekten und Hintergrund."],["Character & Mural","Comicartige Figuren (Character) oder großflächige, oft fotorealistische Wandgemälde (Murals)."]],
-q:"Wie heißt ein aufwendiger, mehrfarbiger Schriftzug mit Schattierungen?",a:["Tag","Throw-up","Piece"],r:2,f:"Ein Tag ist dagegen nur die schnelle Unterschrift."}];
+
+// 6 Stationen (Fragen & Stempel bleiben erhalten, Flächen sind leer für eigene Bilder)
+const STATIONS=[
+{t:"Station 1 – Fläche 1 & 2",q:"Wie viele Stempel sammelst du insgesamt in der Ausstellung?",a:["4 Stempel","6 Stempel","8 Stempel"],r:1,f:"Es gibt 6 Stationen im Museum."},
+{t:"Station 2 – Fläche 3 & 4",q:"Was kannst du auf diesen Flächen zeigen?",a:["Nur fertige Schulbücher","Eigene Bilder, Skizzen oder Fotos","Nur schwarze Kästen"],r:1,f:"Du kannst eigene Bilder von deinem Gerät einfügen."},
+{t:"Station 3 – Fläche 5 & 6",q:"Wie fügst du ein eigenes Bild ein?",a:["Durch Antippen/Klicken auf eine Bildfläche","Gar nicht","Nur per USB-Kabel"],r:0,f:"Antippen öffnet die Bildansicht mit Upload-Button."},
+{t:"Station 4 – Fläche 7 & 8",q:"Was passiert, wenn du im Multiplayer ein Bild einfügst?",a:["Es wird an verbundene Spieler gesendet","Es löscht das Spiel","Es kostet Geld"],r:0,f:"Mitspieler im Raum erhalten das neue Bild."},
+{t:"Station 5 – Fläche 9 & 10",q:"Wie kannst du ein Bild wieder löschen?",a:["Über den Button 'Bild entfernen'","Durch Neustart des Routers","Gar nicht"],r:0,f:"In der Bildansicht lässt sich jedes Bild entfernen."},
+{t:"Station 6 – Fläche 11 & 12",q:"Was ist das Ziel der Stationen?",a:["Alle 6 Stempel sammeln","Nur im Kreis laufen","Den Raum verlassen"],r:0,f:"Beantworte an jeder Station die Frage für den Stempel."}
+];
 
 const RN=new THREE.WebGLRenderer({antialias:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(70,1,.1,90),P=C.position,el=RN.domElement;
 RN.outputEncoding=THREE.sRGBEncoding;RN.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(el);
@@ -99,34 +103,18 @@ function word(x,t,px,py,sz,cols,out,f){
  x.lineWidth=sz*.14;x.strokeStyle=out;x.strokeText(t,0,0);x.fillStyle=g;x.fillText(t,0,0);
  x.lineWidth=3;x.strokeStyle="rgba(255,255,255,.65)";x.strokeText(t,-3,-3);x.restore()}
 
-function wall(d,i){
- const c=cv(1024,512),x=c.getContext("2d");
- for(let r=0;r<16;r++)for(let b=-1;b<9;b++){const l=(rnd()<.3?30:80+rnd()*130)|0;x.fillStyle=`rgb(${l},${l},${l})`;x.fillRect(b*128+r%2*64,r*32,125,29)}
- for(let k=0;k<40;k++){x.fillStyle=d.c[k%d.c.length]+"55";x.beginPath();x.arc(rnd()*1024,rnd()*512,8+rnd()*30,0,7);x.fill()}
- if(i==5){
-  word(x,"Tag",230,170,130,["#fff"],"#111",`italic 700 130px "Brush Script MT","Segoe Script",cursive`);
-  word(x,"BUBBLE",730,175,120,["#ffd21f"],"#d6232a");word(x,"PIECE",330,430,190,d.c,"#111");
-  x.lineWidth=8;x.strokeStyle="#111";x.fillStyle="#f2c28b";x.beginPath();x.arc(840,350,75,0,7);x.fill();x.stroke();
-  x.fillStyle="#e11d1d";x.beginPath();x.arc(840,330,78,PI,0);x.fill();x.fillRect(840,318,110,22);
-  x.fillStyle="#fff";[810,870].forEach(e=>{x.beginPath();x.arc(e,350,16,0,7);x.fill();x.stroke()});
-  x.fillStyle="#111";[814,874].forEach(e=>{x.beginPath();x.arc(e,354,6,0,7);x.fill()});
-  x.beginPath();x.arc(840,375,32,.15*PI,.85*PI);x.stroke();
-  x.font="700 30px Arial";x.fillStyle="#fff";x.textAlign="center";[["Tag",230,235],["Throw-up",730,240],["Piece",330,480],["Character",840,470]].forEach(([t,a,b])=>x.fillText(t,a,b));
- }else word(x,d.w,512,320,Math.min(280,900/(d.w.length*.8)),d.c,d.o);
- for(let k=0;k<9;k++){x.fillStyle=d.c[k%d.c.length];x.fillRect(120+rnd()*780,300,6,30+rnd()*80)}
- return c}
-
-function panel(d,i){
- const c=cv(1280,1024),x=c.getContext("2d");x.fillStyle="#161617";x.fillRect(0,0,1280,1024);
- x.fillStyle="#ffb04a";x.font="700 32px Arial";x.fillText("Station "+(i+1)+" von 6",70,100);
- x.fillStyle="#ece4d8";x.font="800 84px Arial";x.fillText(d.t,70,200);x.fillStyle="#ffb04a";x.fillRect(70,228,170,6);
- let y=310;
- d.i.forEach(([l,t])=>{
-  x.fillStyle="#fff";x.font="700 38px Arial";x.fillText(l+":",70,y);y+=46;
-  x.fillStyle="#bdb5a9";x.font="400 34px Arial";let ln="";
-  t.split(" ").forEach(w=>{if(x.measureText(ln+w).width>1130){x.fillText(ln,70,y);y+=42;ln=""}ln+=w+" "});
-  x.fillText(ln,70,y);y+=78});
- return c}
+// Leere Platzhalter-Textur für eigene Bilder
+function emptySlotCanvas(labelText,subText){
+ const c=cv(1024,640),x=c.getContext("2d");
+ x.fillStyle="#141418";x.fillRect(0,0,1024,640);
+ x.strokeStyle="#ffb04a";x.lineWidth=6;x.setLineDash([22,14]);
+ x.strokeRect(36,36,952,568);x.setLineDash([]);
+ x.fillStyle="#ffb04a";x.font="700 44px Arial";x.textAlign="center";
+ x.fillText(labelText,512,265);
+ x.fillStyle="#a79f93";x.font="400 32px Arial";
+ x.fillText(subText||"Antippen / Klicken, um eigenes Bild einzufügen",512,340);
+ return c;
+}
 
 // Halle
 {const c=cv(256,256),x=c.getContext("2d");x.fillStyle="#55555a";x.fillRect(0,0,256,256);
@@ -141,31 +129,67 @@ for(let k=-3;k<=3;k++)mesh(box(.3,.3,26),M(0x070707),k*10,5.85,0);
 {const c=cv(1024,512),x=c.getContext("2d");word(x,"GRAFFITI",512,230,150,["#ff7a00","#ff2a6d","#ffe94f"],"#111");word(x,"MUSEUM",512,440,150,["#2f6bff","#b84dff","#2ae0d0"],"#111");
  const m=mesh(new THREE.PlaneGeometry(11,5.5),new THREE.MeshBasicMaterial({map:tex(c),transparent:true,fog:false}),33.9,3.3,0);m.rotation.y=-PI/2}
 
-// Stationen
-const GX=[-22,-22,0,0,22,22],solids=[],foc=[],hot=[],H=(o,i)=>{o.userData.st=i;hot.push(o)},pal=[0x2f6bff,0xb84dff,0xffd21f,0xff2a6d,0x2fd36b,0xff7a00,0xffffff,0x2ae0d0];
-D.forEach((d,i)=>{
+// Slots für eigene Bilder: 2 Flächen pro Station (Index 0 = links, Index 1 = rechts)
+const slots=[]; // { st, idx, mesh, mat, dataUrl }
+const GX=[-22,-22,0,0,22,22],solids=[],foc=[],hot=[],pal=[0x2f6bff,0xb84dff,0xffd21f,0xff2a6d,0x2fd36b,0xff7a00,0xffffff,0x2ae0d0];
+
+function applyDataUrlToSlot(slot,dataUrl){
+ slot.dataUrl=dataUrl||null;
+ if(!dataUrl){
+  const c=emptySlotCanvas("Bildfläche "+(slot.st*2+slot.idx+1),"Station "+(slot.st+1)+" – Eigenes Bild einfügen");
+  slot.mat.map=tex(c);
+  slot.mat.emissiveMap=null;
+  slot.mat.emissiveIntensity=0;
+  slot.mat.needsUpdate=true;
+  return;
+ }
+ const im=new Image();
+ im.onload=()=>{
+  const c=cv(1024,640),x=c.getContext("2d");
+  x.fillStyle="#0e0e10";x.fillRect(0,0,1024,640);
+  const scale=Math.min(1024/im.width,640/im.height);
+  const w=im.width*scale,h=im.height*scale;
+  x.drawImage(im,(1024-w)/2,(640-h)/2,w,h);
+  const t=tex(c);
+  slot.mat.map=t;
+  slot.mat.emissiveMap=t;
+  slot.mat.emissiveIntensity=0.25;
+  slot.mat.needsUpdate=true;
+ };
+ im.src=dataUrl;
+}
+
+STATIONS.forEach((d,i)=>{
  const s=i%2?-1:1,g=new THREE.Group(),gx=GX[i],W=(lx,lz)=>[gx+s*lx,-13*s+s*lz],blk=M(0x0b0b0c),
  sol=(lx,lz,hx,hz)=>{const[a,b]=W(lx,lz);solids.push([a-hx,a+hx,b-hz,b+hz])};
  g.position.set(gx,0,-13*s);g.rotation.y=s<0?PI:0;S.add(g);
- mesh(new THREE.PlaneGeometry(6,4.8),new THREE.MeshBasicMaterial({map:tex(panel(d,i)),color:0xdddddd}),-2.6,3,.05,g);
- const gt=tex(wall(d,i));
- H(mesh(new THREE.PlaneGeometry(7.2,3.6),M(0xffffff,{map:gt,roughness:.9,emissive:0xffffff,emissiveMap:gt,emissiveIntensity:.35}),4.3,2.5,.05,g),i);
- {const c=cv(512,96),x=c.getContext("2d");x.fillStyle="#ffb04a";x.fillRect(0,0,512,96);x.fillStyle="#111";x.font="700 36px Arial";x.textAlign="center";x.fillText("Bilder ansehen: anklicken",256,62);H(mesh(new THREE.PlaneGeometry(3.6,.675),new THREE.MeshBasicMaterial({map:tex(c)}),4.3,.36,.06,g),i)}
+
+ // Fläche links (idx 0)
+ const mat0=M(0xffffff,{roughness:.8,emissive:0xffffff,emissiveIntensity:0});
+ const m0=mesh(new THREE.PlaneGeometry(5.6,3.5),mat0,-2.8,2.9,.06,g);
+ m0.userData={st:i,slotIdx:0};hot.push(m0);
+ const s0={st:i,idx:0,mesh:m0,mat:mat0,dataUrl:null};
+ applyDataUrlToSlot(s0,null);
+ slots.push(s0);
+
+ // Fläche rechts (idx 1)
+ const mat1=M(0xffffff,{roughness:.8,emissive:0xffffff,emissiveIntensity:0});
+ const m1=mesh(new THREE.PlaneGeometry(6.8,3.5),mat1,3.9,2.9,.06,g);
+ m1.userData={st:i,slotIdx:1};hot.push(m1);
+ const s1={st:i,idx:1,mesh:m1,mat:mat1,dataUrl:null};
+ applyDataUrlToSlot(s1,null);
+ slots.push(s1);
+
+ // Vitrine & Sitzbank
  mesh(box(2.4,.9,1.8),blk,1.4,.45,3.4,g);sol(1.4,3.4,1.2,.9);
- H(mesh(box(2.4,1.1,1.8),M(0x9fd0ff,{transparent:true,opacity:.13,roughness:.05}),1.4,1.45,3.4,g),i);
+ const glass=mesh(box(2.4,1.1,1.8),M(0x9fd0ff,{transparent:true,opacity:.13,roughness:.05}),1.4,1.45,3.4,g);
+ glass.userData={st:i,slotIdx:1};hot.push(glass);
  mesh(box(3,.45,1.2),blk,4.6,.225,6.4,g);sol(4.6,6.4,1.5,.6);
- // Vitrine
- const y0=.9,cx=1.4,cz=3.4;
- if(i==3){for(let k=0;k<14;k++){const h=.15+rnd()*.4;mesh(box(.3,h,.3),M(0xe8e0d0),cx-1+(k%7)*.33,y0+h/2,cz-.4+(k/7|0)*.8,g)}
-  mesh(new THREE.ConeGeometry(.12,.6,6),M(0xcfc6b4),cx,y0+.7,cz,g)}
- else if(i==4){mesh(box(1.2,.45,.3),M(0x222226,{metalness:.6}),cx,y0+.23,cz,g);
-  [-.38,.38].forEach(o=>{mesh(cyl(.15,.15,.04,20),M(0x999999),cx+o,y0+.23,cz+.16,g).rotation.x=PI/2})}
- else{const n=i==2?16:8;for(let k=0;k<n;k++){const x=cx-.95+(k%8)*.27,z=cz+(n>8?(k<8?-.35:.35):0),c=pal[k%8],h=.34;
-  mesh(cyl(.09,.09,h),M(0x222226,{metalness:.7,roughness:.3}),x,y0+h/2,z,g);
-  mesh(cyl(.094,.094,.15),M(c),x,y0+h*.4,z,g);mesh(cyl(.05,.07,.07,10),M(c),x,y0+h+.035,z,g)}}
+
  // Pflanze
  mesh(cyl(.28,.22,.5),M(0x1a1a1a),-6.3,.25,1.2,g);
  for(let k=0;k<9;k++){const l=mesh(new THREE.SphereGeometry(1,8,6),M(0x2e7d32,{roughness:.8}),-6.3,1.1,1.2,g);l.scale.set(.1,.55,.3);l.rotation.set((rnd()-.5)*1.2,rnd()*6,(rnd()-.5)*1.2)}
+
  // Licht
  const L=new THREE.PointLight(0xffc48a,1.5,20,1.4);L.position.set(1.2,4.6,3.4);g.add(L);
  for(let k=0;k<3;k++){mesh(cyl(.1,.14,.35,8),M(0x050505),-2+k*3.4,5.75,3.2,g);mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffe2b0}),-2+k*3.4,5.55,3.2,g)}
@@ -174,7 +198,7 @@ D.forEach((d,i)=>{
 // Steuerung & iPad Touch Joystick
 const keys={},T={},mv={x:0,y:0},done=new Set();let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1;
 P.set(-30,1.7,(rnd()-.5)*4);C.rotation.order="YXZ";
-addEventListener("keydown",e=>{if(document.activeElement.tagName=="INPUT")return;keys[e.code]=1;if(e.code=="KeyE")act();if(e.code=="Escape"&&modal)$("#gl").hidden?shut():shutG();if(!$("#gl").hidden){if(e.code=="ArrowRight")gal(gi,gk+1);if(e.code=="ArrowLeft")gal(gi,gk-1)}});
+addEventListener("keydown",e=>{if(document.activeElement.tagName=="INPUT")return;keys[e.code]=1;if(e.code=="KeyE")act();if(e.code=="Escape"&&modal)$("#gl").hidden?shut():shutG()});
 addEventListener("keyup",e=>keys[e.code]=0);
 const cl=v=>Math.max(-1,Math.min(1,v));
 el.onpointerdown=e=>{
@@ -184,7 +208,7 @@ el.onpointerdown=e=>{
  if(isMove&&run&&!modal){$("#joy").hidden=false;$("#joy").style.left=e.clientX+"px";$("#joy").style.top=e.clientY+"px";$("#joyKnob").style.transform="translate(-50%,-50%)"}
 };
 el.onpointermove=e=>{
- if(e.pointerType=="mouse")el.style.cursor=run&&!modal&&pick(e.clientX,e.clientY)>=0?"pointer":"grab";
+ if(e.pointerType=="mouse")el.style.cursor=run&&!modal&&pickSlot(e.clientX,e.clientY)?"pointer":"grab";
  const p=T[e.pointerId];if(!p||!run||modal)return;
  if(p.m){
   mv.x=cl((e.clientX-p.sx)/45);mv.y=cl((e.clientY-p.sy)/45);
@@ -196,8 +220,21 @@ el.onpointermove=e=>{
 };
 el.onpointercancel=e=>{if(T[e.pointerId]&&T[e.pointerId].m){mv.x=mv.y=0;$("#joy").hidden=true}delete T[e.pointerId]};
 const RC=new THREE.Raycaster(),mp=new THREE.Vector2();
-function pick(cx,cy){mp.set(cx/innerWidth*2-1,-cy/innerHeight*2+1);RC.setFromCamera(mp,C);const h=RC.intersectObjects(hot)[0];return h&&h.distance<16?h.object.userData.st:-1}
-el.onpointerup=e=>{const p=T[e.pointerId];if(p&&run&&!modal&&performance.now()-p.t<400&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<10){const s=pick(e.clientX,e.clientY);if(s>=0)gal(s,0)}el.onpointercancel(e)};
+function pickSlot(cx,cy){
+ mp.set(cx/innerWidth*2-1,-cy/innerHeight*2+1);RC.setFromCamera(mp,C);
+ const h=RC.intersectObjects(hot)[0];
+ if(!h||h.distance>18)return null;
+ const {st,slotIdx}=h.object.userData;
+ return slots.find(s=>s.st===st&&s.idx===slotIdx)||null;
+}
+el.onpointerup=e=>{
+ const p=T[e.pointerId];
+ if(p&&run&&!modal&&performance.now()-p.t<450&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<12){
+  const sl=pickSlot(e.clientX,e.clientY);
+  if(sl)openSlotModal(sl);
+ }
+ el.onpointercancel(e)
+};
 const hit=(x,z)=>Math.abs(x)>33.2||Math.abs(z)>12.2||solids.some(([a,b,c,d])=>x>a-.35&&x<b+.35&&z>c-.35&&z<d+.35);
 function step(dt){
  const k=keys,f=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0)-mv.y,r=(k.KeyD?1:0)-(k.KeyA?1:0)+mv.x;
@@ -205,32 +242,52 @@ function step(dt){
  const sp=(k.ShiftLeft?8:4.5)*dt,sn=Math.sin(yaw),cs=Math.cos(yaw),dx=(-sn*f+cs*r)*sp,dz=(-cs*f-sn*r)*sp;
  if(!hit(P.x+dx,P.z))P.x+=dx;if(!hit(P.x,P.z+dz))P.z+=dz}
 
-// Bildergalerie
-const CC=["#2f6bff","#b84dff","#ffd21f","#ff2a6d","#2fd36b","#ff7a00"],
-rc=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},
-pg=(x,c,...p)=>{x.fillStyle=c;x.beginPath();x.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)x.lineTo(p[k],p[k+1]);x.fill()},
-ci=(x,c,a,b,r)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill()},
-sk=(x,a,b)=>{const g=x.createLinearGradient(0,0,0,480);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,960,480)},
-tx=(x,t,a,b,s,c)=>{x.font=`700 ${s}px Arial`;x.fillStyle=c||"#fff";x.textAlign="center";x.fillText(t,a,b)},
-ln=(x,c,w,...p)=>{x.strokeStyle=c;x.lineWidth=w;x.lineCap="round";x.beginPath();x.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)x.lineTo(p[k],p[k+1]);x.stroke()},
-dw=(x,d,i)=>x.drawImage(wall(d,i),0,0,960,480);
-const GAL=[
-[{t:"Halls of Fame: Hier darf legal gesprüht werden.",d:x=>dw(x,D[0],0)},
- {t:"Mit Zustimmung und Plan: ein Sprayer bei der Arbeit an einer freigegebenen Wand.",d:x=>{dw(x,D[0],0);ci(x,"#0c0c0e",330,170,36);pg(x,"#0c0c0e",270,215,390,215,420,480,240,480);ln(x,"#0c0c0e",28,370,250,480,190);rc(x,"#ffd21f",474,160,24,56);x.globalAlpha=.55;for(let k=0;k<50;k++)ci(x,CC[k%6],520+rnd()*150,150+rnd()*90,5+rnd()*12)}}],
-[{t:"Lebensgefahr an Bahnanlagen: Oberleitungen führen 15.000 Volt.",d:x=>{sk(x,"#1b2a4a","#e8863a");rc(x,"#0d0d10",0,380,960,100);rc(x,"#666",0,372,960,8);rc(x,"#d8d8dc",90,200,620,160);rc(x,"#c4001a",90,300,620,26);for(let k=0;k<8;k++)rc(x,"#27384f",120+k*72,225,50,52);[150,250,550,650].forEach(a=>ci(x,"#222",a,366,16));ln(x,"#ddd",3,0,70,960,70);ln(x,"#222",5,350,200,400,72,450,200);rc(x,"#222",850,60,10,320);pg(x,"#ffd21f",855,110,915,225,795,225);pg(x,"#111",860,140,838,195,856,195,846,218,880,168,862,168);tx(x,"15.000 V",855,262,34,"#ffd21f")}},
- {t:"Sachbeschädigung (§ 303 StGB): Geld- oder Freiheitsstrafen, dazu Schadensersatz, der erst nach 30 Jahren verjährt.",d:x=>{sk(x,"#2a2a2d","#101011");[[-.16,0],[.12,70]].forEach(([r,o])=>{x.save();x.translate(480,200+o);x.rotate(r);rc(x,"#ffd21f",-700,-48,1400,96);tx(x,"SACHBESCHÄDIGUNG  §303  SACHBESCHÄDIGUNG  §303",0,14,40,"#111");x.restore()});tx(x,"Schadensersatz: erst nach 30 Jahren verjährt",480,440,32)}}],
-[{t:"Künstler-Dosen und Caps: Skinny Caps für feine Linien, Fat Caps für große Flächen.",d:x=>{sk(x,"#2a2a2e","#111");rc(x,"#3a3a40",0,360,960,120);for(let k=0;k<7;k++){const a=90+k*130,c=CC[k%6];rc(x,"#26262a",a-40,150,80,210);rc(x,c,a-40,215,80,70);pg(x,"#999",a-30,150,a+30,150,a+16,115,a-16,115);rc(x,c,a-12,92,24,24)}ci(x,"#ddd",250,410,14);ci(x,"#333",250,410,5);tx(x,"Skinny Cap",250,455,26);ci(x,"#ddd",700,410,32);ci(x,"#333",700,410,12);tx(x,"Fat Cap",700,455,26)}},
- {t:"Schutz zuerst: Atemschutzmaske mit Aktivkohle und Nitril-Handschuhe gegen Dämpfe.",d:x=>{sk(x,"#2a2a2e","#111");x.fillStyle="#7a8088";x.beginPath();x.ellipse(280,230,150,120,0,0,7);x.fill();[220,340].forEach(a=>{ci(x,"#2b2d31",a,270,50);ci(x,"#9aa0a8",a,270,28)});ln(x,"#222",14,130,200,40,120);ln(x,"#222",14,430,200,520,120);rc(x,"#3b82f6",640,240,150,150);[0,1,2,3].forEach(k=>ln(x,"#3b82f6",34,655+k*38,250,655+k*38,150-(k%3?30:0)));ln(x,"#3b82f6",34,640,350,575,280);tx(x,"Atemschutz",280,420,28);tx(x,"Nitril-Handschuhe",715,440,28)}}],
-[{t:"Prinzipalmarkt: Giebelhäuser und Bogengänge prägen das Herz der Stadt.",d:x=>{sk(x,"#9cc3e8","#f5e6c8");rc(x,"#6b5f55",0,400,960,80);["#b8553a","#d9b98a","#a8442f","#e0c9a0","#9c3f2c","#c9a87a"].forEach((c,k)=>{const a=8+k*158,w=150,t=130+k%3*20,b=t+70;rc(x,c,a,b,w,400-b);pg(x,c,a,b,a,t+40,a+30,t+40,a+30,t+20,a+58,t+20,a+58,t,a+w-58,t,a+w-58,t+20,a+w-30,t+20,a+w-30,t+40,a+w,t+40,a+w,b);for(let r=0;r<2;r++)for(let j=0;j<3;j++)rc(x,"#2b2f3a",a+16+j*42,b+14+r*52,24,36);for(let j=0;j<2;j++){x.fillStyle="#2a211c";x.beginPath();x.arc(a+38+j*74,382,30,PI,0);x.fill();x.fillRect(a+8+j*74,382,60,18)}})}},
- {t:"St.-Paulus-Dom und Lamberti-Kirche: zwei Wahrzeichen der Münsteraner Silhouette.",d:x=>{sk(x,"#2c3e6b","#f2a65a");rc(x,"#16110e",0,410,960,70);const s="#241e2c";rc(x,s,140,230,320,180);[140,400].forEach(a=>{rc(x,s,a,130,60,110);pg(x,s,a-6,130,a+30,48,a+66,130)});x.fillStyle=s;x.beginPath();x.arc(300,232,66,PI,0);x.fill();rc(x,s,690,190,60,220);pg(x,s,684,190,720,20,756,190);for(let k=0;k<5;k++)rc(x,"#f2c27a",150+k*60,300,16,34);rc(x,"#f2c27a",712,230,16,40)}},
- {t:"Hawerkamp: Auf dem Kulturareal wird Graffiti geduldet.",d:x=>{sk(x,"#7aa6c8","#d8d2c4");rc(x,"#555",0,400,960,80);rc(x,"#8a4b3a",110,170,720,230);for(let k=0;k<4;k++)pg(x,"#6e3a2d",110+k*180,170,110+k*180,115,290+k*180,170);rc(x,"#7b4234",860,40,40,360);x.drawImage(wall(D[3],3),160,205,440,170);for(let k=0;k<3;k++)rc(x,"#2b2f3a",640+k*54,230,36,60);[700,790].forEach(a=>{x.strokeStyle="#111";x.lineWidth=5;x.beginPath();x.arc(a,440,26,0,7);x.stroke()});ln(x,"#111",5,700,440,740,400,790,440,740,400,725,372)}}],
-[{t:"Bronx, Mitte der 1970er: Graffiti trifft Rap, DJing und Breakdance.",d:x=>{sk(x,"#0b1030","#2a2150");for(let k=0;k<10;k++){const a=k*96,h=110+rnd()*170;rc(x,"#14142a",a,400-h,90,h);for(let r=0;r<h/30-1;r++)for(let j=0;j<3;j++)if(rnd()<.55)rc(x,"#ffd96a",a+10+j*26,400-h+12+r*30,14,16)}rc(x,"#1a1a22",0,360,960,40);rc(x,"#8a8d92",50,235,420,128);rc(x,"#8a8d92",490,235,420,128);rc(x,"#1d2433",50,248,420,26);rc(x,"#1d2433",490,248,420,26);word(x,"WILD",260,350,92,["#ff2a6d","#ffe94f"],"#111");word(x,"STYLE",700,350,92,["#2ae0d0","#b84dff"],"#111")}},
- {t:"Die vier Elemente des Hip-Hop: Graffiti, DJing, Rap und Breakdance.",d:x=>{rc(x,"#111",0,0,960,480);[["GRAFFITI","#ff7a00","Sprühen"],["DJING","#2f6bff","Plattenteller"],["RAP","#b84dff","Sprechgesang"],["BREAKING","#2fd36b","Breakdance"]].forEach(([t,c,s],k)=>{const a=k%2*480+12,b=(k>>1)*240+12;rc(x,"#1c1c1f",a,b,456,216);word(x,t,a+228,b+120,Math.min(110,400/(t.length*.8)),[c,"#fff"],"#000");tx(x,s,a+228,b+190,26,"#bdb5a9")})}}],
-[{t:"Von links: Tag, Throw-up, Piece und Character.",d:x=>dw(x,D[5],5)},
- {t:"Murals: großflächige Wandgemälde, oft fotorealistisch, an ganzen Hausfassaden.",d:x=>{sk(x,"#9cc3e8","#e8e0d0");rc(x,"#b9b2a6",250,10,460,470);const g=x.createLinearGradient(0,30,0,420);g.addColorStop(0,"#ff7a00");g.addColorStop(.5,"#ff2a6d");g.addColorStop(1,"#3b2a7a");x.fillStyle=g;x.fillRect(270,30,420,400);ci(x,"#ffe94f",480,160,64);pg(x,"#241a4d",270,430,270,320,380,230,470,330,560,200,690,340,690,430);rc(x,"#555",0,430,960,50);ln(x,"#444",6,230,430,230,300);ln(x,"#444",6,730,430,730,300)}}]];
-let gi=0,gk=0,fin=0;
-function gal(i,k){const L=GAL[i];gi=i;gk=(k+L.length)%L.length;modal=true;const x=$("#gc").getContext("2d");x.save();x.clearRect(0,0,960,480);L[gk].d(x);x.restore();$("#gt").textContent="Station "+(i+1)+": "+D[i].t;$("#gcap").textContent=L[gk].t;$("#gn").textContent=(gk+1)+" / "+L.length;$("#gl").hidden=false}
+// Bild-Dialog für eigene Bilder
+let activeSlot=null,fin=0;
+function renderSlotModal(){
+ if(!activeSlot)return;
+ const globalNum=activeSlot.st*2+activeSlot.idx+1;
+ $("#gt").textContent="Station "+(activeSlot.st+1)+" · Bildfläche "+globalNum;
+ if(activeSlot.dataUrl){
+  $("#gimg").src=activeSlot.dataUrl;
+  $("#gimg").hidden=false;
+  $("#gempty").hidden=true;
+ }else{
+  $("#gimg").hidden=true;
+  $("#gempty").hidden=false;
+ }
+}
+function openSlotModal(sl){activeSlot=sl;modal=true;renderSlotModal();$("#gl").hidden=false}
 function shutG(){modal=false;$("#gl").hidden=true}
+
+$("#gupload").onclick=()=>$("#imgPicker").click();
+$("#imgPicker").onchange=e=>{
+ const file=e.target.files&&e.target.files[0];
+ if(!file||!activeSlot)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const dataUrl=reader.result;
+  applyDataUrlToSlot(activeSlot,dataUrl);
+  renderSlotModal();
+  sendSlotUpdate(activeSlot);
+ };
+ reader.readAsDataURL(file);
+ e.target.value="";
+};
+$("#gclear").onclick=()=>{
+ if(!activeSlot)return;
+ applyDataUrlToSlot(activeSlot,null);
+ renderSlotModal();
+ sendSlotUpdate(activeSlot);
+};
+$("#gswitch").onclick=()=>{
+ if(!activeSlot)return;
+ const nextIdx=activeSlot.idx===0?1:0;
+ activeSlot=slots.find(s=>s.st===activeSlot.st&&s.idx===nextIdx)||activeSlot;
+ renderSlotModal();
+};
+$("#gz").onclick=shutG;
+$("#gq").onclick=()=>{const st=activeSlot?activeSlot.st:Math.max(0,cur);shutG();ask(st)};
 
 // ==================== KLASSE-MULTIPLAYER (PEERJS) ====================
 let peer=null,isHost=false,roomCode="",myName="Besucher",myColor=pal[Math.floor(rnd()*pal.length)];
@@ -239,9 +296,8 @@ const conns=new Map(),avatars=new Map();
 function makeAvatar(id,name,color){
  if(avatars.has(id))return avatars.get(id);
  const grp=new THREE.Group();
- const body=mesh(cyl(.3,.34,1.25,14),M(color||0x2ae0d0,{roughness:.4}),0,.65,0,grp);
- const head=mesh(new THREE.SphereGeometry(.26,14,12),M(0xf2c28b,{roughness:.6}),0,1.52,0,grp);
- // Namensschild über dem Kopf
+ mesh(cyl(.3,.34,1.25,14),M(color||0x2ae0d0,{roughness:.4}),0,.65,0,grp);
+ mesh(new THREE.SphereGeometry(.26,14,12),M(0xf2c28b,{roughness:.6}),0,1.52,0,grp);
  const c=cv(256,64),x=c.getContext("2d");
  x.fillStyle="rgba(12,12,14,.82)";x.fillRect(0,0,256,64);
  x.fillStyle="#fff";x.font="700 30px Arial";x.textAlign="center";x.fillText(name||"Schüler",128,43);
@@ -269,7 +325,24 @@ function getPlayerName(){
  return v||"Schüler-"+Math.floor(10+rnd()*89);
 }
 
-// Host: Raum für die Klasse erstellen
+function applyRemoteSlotMsg(msg){
+ const sl=slots.find(s=>s.st===msg.st&&s.idx===msg.idx);
+ if(!sl)return;
+ applyDataUrlToSlot(sl,msg.dataUrl||null);
+ if(modal&&!$("#gl").hidden&&activeSlot===sl)renderSlotModal();
+}
+
+function sendSlotUpdate(sl){
+ if(!peer||!sl)return;
+ const payload={type:"slot",st:sl.st,idx:sl.idx,dataUrl:sl.dataUrl};
+ if(isHost){
+  conns.forEach(c=>{if(c.open)c.send(payload)});
+ }else{
+  const hostConn=conns.get(roomCode);
+  if(hostConn&&hostConn.open)hostConn.send(payload);
+ }
+}
+
 $("#hostBtn").onclick=()=>{
  myName=getPlayerName();
  roomCode="MS-"+Math.floor(1000+rnd()*9000);
@@ -281,17 +354,19 @@ $("#hostBtn").onclick=()=>{
   updateMpHud();
   $("#s").hidden=true;run=true;
  });
- peer.on("error",err=>{
-  $("#mpInfo").textContent="Fehler: "+err.type+" (nochmal klicken)";
- });
+ peer.on("error",err=>{$("#mpInfo").textContent="Fehler: "+err.type+" (nochmal klicken)"});
  peer.on("connection",c=>{
   conns.set(c.peer,c);
+  // Bestehende eigene Bilder an neu beigetretenen Spieler senden
+  slots.forEach(sl=>{if(sl.dataUrl&&c.open)c.send({type:"slot",st:sl.st,idx:sl.idx,dataUrl:sl.dataUrl})});
   c.on("data",d=>{
    if(d.type==="state"){
     const av=makeAvatar(c.peer,d.name,d.color);
     av.tx=d.x;av.tz=d.z;av.tyaw=d.yaw;
-    // Host verteilt alle Spielerpositionen an alle verbundenen Clients
     broadcastAllStates();
+   }else if(d.type==="slot"){
+    applyRemoteSlotMsg(d);
+    conns.forEach((other,pid)=>{if(pid!==c.peer&&other.open)other.send(d)});
    }
   });
   c.on("close",()=>{conns.delete(c.peer);removeAvatar(c.peer);broadcastAllStates()});
@@ -305,7 +380,6 @@ function broadcastAllStates(){
  conns.forEach(c=>{if(c.open)c.send(msg)});
 }
 
-// Client: Klasse-Raum beitreten
 $("#joinBtn").onclick=()=>{
  myName=getPlayerName();
  const code=$("#joinCodeInput").value.trim().toUpperCase();
@@ -330,6 +404,8 @@ $("#joinBtn").onclick=()=>{
      av.tx=pl.x;av.tz=pl.z;av.tyaw=pl.yaw;
     });
     avatars.forEach((_,id)=>{if(!seen.has(id))removeAvatar(id)});
+   }else if(d.type==="slot"){
+    applyRemoteSlotMsg(d);
    }
   });
   c.on("close",()=>{$("#mpStatus").textContent="Verbindung getrennt"});
@@ -358,17 +434,16 @@ function netSync(now){
 }
 
 // Quiz & HUD
-function hud(){$("#h").innerHTML=D.map((_,i)=>`<i class="${done.has(i)?"f":""}"></i>`).join("")+`&nbsp;${done.size}/6`}
+function hud(){$("#h").innerHTML=STATIONS.map((_,i)=>`<i class="${done.has(i)?"f":""}"></i>`).join("")+`&nbsp;${done.size}/6`}
 function act(){if(run&&!modal&&cur>=0)ask(cur)}
-function ask(i){const d=D[i];modal=true;$("#qt").textContent="Station "+(i+1)+": "+d.t;$("#qq").textContent=d.q;$("#qf").textContent="";
+function ask(i){const d=STATIONS[i];modal=true;$("#qt").textContent=d.t;$("#qq").textContent=d.q;$("#qf").textContent="";
  const a=$("#qa");a.innerHTML="";
  d.a.forEach((t,k)=>{const b=document.createElement("button");b.textContent=t;
-  b.onclick=()=>{if(k==d.r){b.className="ok";done.add(i);$("#qf").textContent="Richtig! Stempel erhalten. "+d.f;hud()}else{b.className="no";$("#qf").textContent="Nicht ganz – lies noch einmal an der Wand nach."}};a.append(b)});
+  b.onclick=()=>{if(k==d.r){b.className="ok";done.add(i);$("#qf").textContent="Richtig! Stempel erhalten. "+d.f;hud()}else{b.className="no";$("#qf").textContent="Nicht ganz – schau noch einmal an der Station."}};a.append(b)});
  $("#q").hidden=false}
 function shut(){modal=false;$("#q").hidden=true;
- if(done.size==6&&!fin){fin=1;run=false;$("#s h1").textContent="Geschafft!";$("#sp").textContent="Alle 6 Stempel gesammelt – du kennst jetzt Legales, Illegales, Werkzeug, Münster, Hip-Hop und die Graffiti-Arten.";$("#go").textContent="Weiter erkunden";$("#s").hidden=false}}
+ if(done.size==6&&!fin){fin=1;run=false;$("#s h1").textContent="Geschafft!";$("#sp").textContent="Alle 6 Stempel gesammelt.";$("#go").textContent="Weiter erkunden";$("#s").hidden=false}}
 $("#qc").onclick=shut;$("#p").onclick=act;
-$("#gp").onclick=()=>gal(gi,gk-1);$("#gx").onclick=()=>gal(gi,gk+1);$("#gz").onclick=shutG;$("#gq").onclick=()=>{shutG();ask(gi)};
 $("#go").onclick=()=>{$("#s").hidden=true;run=true};
 function size(){RN.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
 onresize=size;size();hud();
@@ -377,7 +452,6 @@ let last=0;
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;
  if(run&&!modal)step(dt);
  C.rotation.set(pitch,yaw,0);
- // Andere Spieler weich interpolieren
  avatars.forEach(av=>{
   av.grp.position.x+=(av.tx-av.grp.position.x)*.25;
   av.grp.position.z+=(av.tz-av.grp.position.z)*.25;
@@ -386,6 +460,6 @@ let last=0;
  if(run)netSync(t);
  cur=-1;foc.forEach(([x,z],i)=>{if(Math.hypot(x-P.x,z-P.z)<5.5)cur=i});
  const p=$("#p");p.hidden=!(run&&!modal&&cur>=0);
- if(!p.hidden)p.textContent=(done.has(cur)?"✓ ":"")+"Station "+(cur+1)+" – "+D[cur].t+(innerWidth>700?": E drücken":": antippen");
+ if(!p.hidden)p.textContent=(done.has(cur)?"✓ ":"")+STATIONS[cur].t+(innerWidth>700?": E drücken":": antippen");
  RN.render(S,C)})(0);
 </script></body></html>
