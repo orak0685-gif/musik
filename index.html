@@ -74,7 +74,7 @@ textarea{resize:vertical;min-height:54px}
     <li><b>8 Fotofelder (Station 1–6):</b> Pro Station gibt es 8 Fotofelder – Bild einfügen, entfernen, zwischen Fläche 1–8 wechseln und das Stations-Quiz bearbeiten & speichern.</li>
     <li><b>Bob (8-Foto-Scanner):</b> Scannt alle 8 Fotofelder einer Station gleichzeitig, erstellt 3 Quizfragen mit Gemini und gibt Station-Tipps.</li>
     <li><b>Charakter & Stempel:</b> Name, Style (Classic Crew, Hoodie & Cap, Neon-Bot) und Farbe wählen sowie alle 6 Stempel sammeln.</li>
-    <li><b>Beitreten mit Tutorial:</b> Nach Raum-Code + eingereichtem API-Key startest du zuerst im aktiven Tutorial und gehst danach für andere online.</li>
+    <li><b>Raum erstellen & Beitreten:</b> Zum Erstellen eines Klasse-Raums ist ein eingereichter API-Key nötig. Zum Beitreten genügt der Raum-Code (startet zuerst im Tutorial).</li>
   </ul>
 </div>
 
@@ -94,22 +94,23 @@ textarea{resize:vertical;min-height:54px}
 </div>
 
 <div class="sec">
-  <b>2. Bob API-Key einreichen (Pflicht zum Beitreten):</b>
+  <b>2. Bob API-Key einreichen (Pflicht zum Raum erstellen):</b>
   <div class="row" style="margin-top:4px">
     <input id="menuApiKey" type="password" placeholder="Gemini API-Key hier eingeben...">
     <button id="submitMenuKeyBtn">API-Key einreichen</button>
   </div>
-  <p id="keyReqStatus" style="font-size:12px;margin:6px 0 0;color:var(--no)">Noch kein API-Key eingereicht – Beitreten ist gesperrt.</p>
+  <p id="menuKeyFeedback" style="font-size:12px;margin:6px 0 0;color:var(--dim)">Noch kein API-Key eingereicht.</p>
+  <p id="keyReqStatus" style="font-size:12px;margin:4px 0 0;color:var(--no)">Raum erstellen gesperrt: Bitte zuerst einen nicht-leeren API-Key einreichen.</p>
 </div>
 
 <div class="sec">
   <b>3. Klasse-Multiplayer:</b>
   <div class="row">
-    <button class="go" id="hostBtn">Klasse-Raum erstellen</button>
+    <button class="go" id="hostBtn" disabled>Klasse-Raum erstellen</button>
   </div>
   <div class="row">
     <input id="joinCodeInput" placeholder="Raum-Code eingeben (z. B. MS-4821)" maxlength="12" style="text-transform:uppercase">
-    <button id="joinBtn" disabled>Beitreten & Tutorial starten</button>
+    <button id="joinBtn">Beitreten & Tutorial starten</button>
   </div>
   <p id="mpInfo" style="font-size:13px;margin:6px 0 0;color:var(--hot)"></p>
 </div>
@@ -449,10 +450,15 @@ function buildAvatarMesh(grp,name,color,style){
  spr.position.set(0,2.08,0);spr.scale.set(1.6,.4,1);grp.add(spr);
 }
 
-// API-Key Verwaltung & Beitritts-Freischaltung
+// API-Key Prüfung, Rückmeldung & Freischaltung für "Klasse-Raum erstellen"
 const KEY_STORAGE="bob_gemini_key_v1";
 const MODEL_STORAGE="bob_gemini_model_v1";
 let apiKeySubmitted=false;
+
+function setKeyFeedback(msg,colorVar){
+ $("#menuKeyFeedback").textContent=msg;
+ $("#menuKeyFeedback").style.color=colorVar||"var(--dim)";
+}
 
 function syncApiKeyUI(submittedFlag){
  const currentKey=(localStorage.getItem(KEY_STORAGE)||"").trim();
@@ -460,52 +466,62 @@ function syncApiKeyUI(submittedFlag){
  if(!currentKey)apiKeySubmitted=false;
  $("#bobApiKey").value=currentKey;
  $("#menuApiKey").value=currentKey;
- $("#joinBtn").disabled=!apiKeySubmitted;
+ $("#hostBtn").disabled=!apiKeySubmitted;
  if(apiKeySubmitted){
-  $("#keyReqStatus").textContent="API-Key eingereicht – Beitreten ist freigeschaltet.";
+  $("#keyReqStatus").textContent="Freigeschaltet: API-Key wurde eingereicht – du kannst jetzt einen Klasse-Raum erstellen.";
   $("#keyReqStatus").style.color="var(--ok)";
  }else{
-  $("#keyReqStatus").textContent="Bitte zuerst einen API-Key eingeben und einreichen, um beizutreten.";
+  $("#keyReqStatus").textContent="Raum erstellen gesperrt: Bitte zuerst einen nicht-leeren API-Key einreichen.";
   $("#keyReqStatus").style.color="var(--no)";
  }
 }
 
-function submitApiKey(val){
+function submitApiKey(val,sourceLabel){
  const trimmed=(val||"").trim();
  if(!trimmed){
   localStorage.removeItem(KEY_STORAGE);
   syncApiKeyUI(false);
+  const errMsg="Fehler: Der API-Key ist leer! Bitte einen gültigen Key eingeben.";
+  setKeyFeedback(errMsg,"var(--no)");
+  if(sourceLabel==="bob")$("#bobOut").textContent=errMsg;
   return false;
  }
  localStorage.setItem(KEY_STORAGE,trimmed);
  syncApiKeyUI(true);
+ const okMsg=`Eingereicht (${trimmed.length} Zeichen) – API-Key gespeichert und Raum erstellen freigeschaltet.`;
+ setKeyFeedback(okMsg,"var(--ok)");
+ if(sourceLabel==="bob")$("#bobOut").textContent=okMsg;
  return true;
 }
 
 $("#submitMenuKeyBtn").onclick=()=>{
- if(submitApiKey($("#menuApiKey").value)){
-  $("#bobOut").textContent="API-Key eingereicht und gespeichert.";
- }else{
-  $("#bobOut").textContent="Bitte zuerst einen gültigen API-Key eingeben.";
- }
+ submitApiKey($("#menuApiKey").value,"menu");
 };
 $("#menuApiKey").oninput=()=>{
  const curVal=$("#menuApiKey").value.trim();
+ if(!curVal){
+  syncApiKeyUI(false);
+  setKeyFeedback("Eingabefeld ist leer – bitte Key eingeben und einreichen.","var(--no)");
+  return;
+ }
  if(curVal!==(localStorage.getItem(KEY_STORAGE)||"").trim()){
   syncApiKeyUI(false);
+  setKeyFeedback("Key geändert – bitte erneut auf „API-Key einreichen“ klicken.","var(--hot)");
  }
 };
 $("#saveBobKeyBtn").onclick=()=>{
- if(submitApiKey($("#bobApiKey").value)){
-  $("#bobOut").textContent="API-Key eingereicht & lokal gespeichert. Beitreten ist jetzt freigeschaltet.";
- }else{
-  $("#bobOut").textContent="Bitte zuerst einen API-Key eingeben.";
- }
+ submitApiKey($("#bobApiKey").value,"bob");
 };
 $("#bobApiKey").oninput=()=>{
  const curVal=$("#bobApiKey").value.trim();
+ if(!curVal){
+  syncApiKeyUI(false);
+  setKeyFeedback("API-Key bei Bob geleert – bitte Key eingeben und speichern.","var(--no)");
+  return;
+ }
  if(curVal!==(localStorage.getItem(KEY_STORAGE)||"").trim()){
   syncApiKeyUI(false);
+  setKeyFeedback("Key geändert – bitte erneut auf „Speichern“ klicken.","var(--hot)");
  }
 };
 
@@ -741,11 +757,11 @@ $("#bobScanAllBtn").onclick=async()=>{
  const idx=Number($("#bobStationSel").value)||0;
  const model=($("#bobModelSel").value||"gemini-3.5-flash-lite").trim();
  const key=($("#bobApiKey").value||localStorage.getItem(KEY_STORAGE)||"").trim();
- if(key)submitApiKey(key);
  if(!key){
   $("#bobOut").textContent="Bitte zuerst oben deinen Gemini API-Key speichern.";
   return;
  }
+ submitApiKey(key,"bob");
  const stSlots=slots.filter(s=>s.st===idx).sort((a,b)=>a.idx-b.idx);
  const imageParts=[];
  stSlots.forEach(sl=>{
@@ -879,6 +895,12 @@ function sendQuizUpdate(idx){
 }
 
 $("#hostBtn").onclick=()=>{
+ if(!apiKeySubmitted||!(localStorage.getItem(KEY_STORAGE)||"").trim()){
+  $("#mpInfo").textContent="Bitte zuerst einen nicht-leeren API-Key einreichen, um einen Raum zu erstellen!";
+  setKeyFeedback("Fehler: Kein eingereichter API-Key vorhanden.","var(--no)");
+  syncApiKeyUI(false);
+  return;
+ }
  myName=getPlayerName();
  roomCode="MS-"+Math.floor(1000+rnd()*9000);
  $("#mpInfo").textContent="Erstelle Klasse-Raum "+roomCode+" ...";
@@ -923,11 +945,6 @@ function broadcastAllStates(){
 }
 
 $("#joinBtn").onclick=()=>{
- if(!apiKeySubmitted||!(localStorage.getItem(KEY_STORAGE)||"").trim()){
-  $("#mpInfo").textContent="Bitte zuerst deinen API-Key eingeben und einreichen!";
-  syncApiKeyUI(false);
-  return;
- }
  myName=getPlayerName();
  const code=$("#joinCodeInput").value.trim().toUpperCase();
  if(!code){$("#mpInfo").textContent="Bitte zuerst den Raum-Code eingeben!";return}
