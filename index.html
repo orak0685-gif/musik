@@ -27,7 +27,7 @@ button:focus-visible{outline:2px solid var(--hot)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 @media(max-width:500px){.row2{grid-template-columns:1fr}}
 </style></head><body>
-<div id="h"></div><button id="p" hidden></button>
+<div id="h"></div><button type="button" id="p" hidden></button>
 <div class="o" id="s"><div class="b"><h1>Graffiti Museum</h1>
 <p id="sp">Münster – eine begehbare Ausstellung für die ganze Klasse mit 6 Stationen. Lies die Wandtexte, schau dir Illustrationen und Web-Fotos an und sammle an jeder Station den Stempel.</p>
 <p><b>Gehen:</b> W A S D oder Pfeiltasten, Shift = schneller<br><b>Umsehen:</b> Maus ziehen<br><b>Bilder &amp; Web-Fotos ansehen:</b> Graffiti-Wand, Vitrine oder Schild anklicken<br><b>Quiz an der Station:</b> E<br><b>Tablet / Handy:</b> links ziehen = gehen, rechts ziehen = umsehen, Button antippen</p>
@@ -50,6 +50,24 @@ button:focus-visible{outline:2px solid var(--hot)}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),rnd=Math.random,PI=Math.PI;
+const keys={},T={},mv={x:0,y:0},done=new Set();
+let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1;
+let peer=null,myId="",isHost=false,roomCode="",conns=[],peers=new Map();
+
+// Start-Button sofort verdrahten, damit er immer funktioniert
+$("#mpMode").onchange=()=>{$("#joinWrap").hidden=($("#mpMode").value!=="join")};
+$("#go").onclick=()=>{
+ const mode=$("#mpMode").value;
+ const codeVal=$("#mpCode").value;
+ if(mode==="join"&&!codeVal.trim()){$("#mpStatus").textContent="Bitte erst den Raum-Code vom Host eintippen.";return}
+ $("#s").hidden=true;
+ run=true;
+ if(!peer&&typeof initMultiplayer==="function"){
+  setTimeout(()=>initMultiplayer(mode,codeVal),0);
+ }
+ if(typeof hud==="function")hud();
+};
+
 const D=[
 {t:"Legales Graffiti",w:"PEACE",c:["#2f6bff","#b84dff","#ffd21f"],o:"#111",qWeb:"graffiti mural legal street art wall",
 i:[["Erlaubnis","Sprühen mit ausdrücklicher Zustimmung des Eigentümers oder auf offiziell freigegebenen städtischen Flächen (Halls of Fame)."],["Bereiche","Freies Üben, Jugendprojekte sowie bezahlte Auftragsarbeiten (Murals) für Städte, Unternehmen oder Privatpersonen."],["Regeln","Flächengrenzen einhalten, Müll mitnehmen und keine frischen oder aufwendigen Bilder anderer Künstler übermalen."]],
@@ -69,11 +87,6 @@ q:"Wo verschmolz Graffiti mit Rap, DJing und Breakdance?",a:["In der Bronx","In 
 {t:"Graffiti-Arten",w:"",c:["#2fd36b","#2f6bff","#b84dff"],o:"#111",qWeb:"graffiti mural piece wall",
 i:[["Tag & Throw-up","Der Tag ist die schnelle, einfarbige Unterschrift des Sprayers. Ein Throw-up sind schnell gesprühte, meist zweifarbige Buchstaben mit runden Formen (Bubble Style)."],["Piece","Aufwendiger, mehrfarbiger Schriftzug (Masterpiece) mit Schattierungen, Effekten und Hintergrund."],["Character & Mural","Comicartige Figuren (Character) oder großflächige, oft fotorealistische Wandgemälde (Murals)."]],
 q:"Wie heißt ein aufwendiger, mehrfarbiger Schriftzug mit Schattierungen?",a:["Tag","Throw-up","Piece"],r:2,f:"Ein Tag ist dagegen nur die schnelle Unterschrift."}]];
-
-// Zustandsvariablen ganz oben definieren
-const keys={},T={},mv={x:0,y:0},done=new Set();
-let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1;
-let peer=null,myId="",isHost=false,roomCode="",conns=[],peers=new Map();
 
 const RN=new THREE.WebGLRenderer({antialias:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(70,1,.1,90),P=C.position,el=RN.domElement;
 RN.outputEncoding=THREE.sRGBEncoding;RN.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(el);
@@ -378,15 +391,6 @@ $("#gp").onclick=()=>gal(gi,gk-1);$("#gx").onclick=()=>gal(gi,gk+1);
 $("#gw").onclick=()=>{webMode=!webMode;renderSlide()};
 $("#gwn").onclick=()=>{webMode=true;webIdx++;renderSlide()};
 $("#gz").onclick=shutG;$("#gq").onclick=()=>{shutG();ask(gi)};
-$("#mpMode").onchange=()=>{$("#joinWrap").hidden=($("#mpMode").value!=="join")};
-$("#go").onclick=()=>{
- const mode=$("#mpMode").value;
- const codeVal=$("#mpCode").value;
- if(mode==="join"&&!codeVal.trim()){$("#mpStatus").textContent="Bitte erst den Raum-Code vom Host eintippen.";return}
- $("#s").hidden=true;run=true;
- if(!peer)initMultiplayer(mode,codeVal);
- hud();
-};
 addEventListener("beforeunload",()=>{
  if(myId)broadcast({type:"bye",id:myId});
  if(peer)peer.destroy();
