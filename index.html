@@ -8,49 +8,67 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 [hidden]{display:none!important}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .o{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,9,.84);z-index:5}
-.b{width:100%;max-width:500px;background:var(--card);border:1px solid #3a3a3d;border-radius:14px;padding:24px}
+.b{width:100%;max-width:520px;background:var(--card);border:1px solid #3a3a3d;border-radius:14px;padding:24px;max-height:92vh;overflow:auto}
 h1{margin:0 0 8px;font:900 40px/1 "Arial Black",Impact,sans-serif;background:linear-gradient(90deg,#ff7a00,#ff2a6d,#b84dff,#2f6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 p{margin:8px 0;color:var(--dim)}b{color:var(--ink)}
+input,select{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:#262629;border:1px solid #444;border-radius:10px;padding:10px 12px;margin-top:4px}
 button{font:inherit;color:var(--ink);background:#2a2a2d;border:1px solid #444;border-radius:10px;padding:12px 16px;cursor:pointer;text-align:left}
 button:focus-visible{outline:2px solid var(--hot)}
 .go{background:var(--hot);color:#111;border:0;font-weight:700;margin-top:12px}
 #qa{display:grid;gap:8px;margin:14px 0}
 .ok{border-color:var(--ok);background:#1f3a2a}.no{border-color:var(--no);background:#3a2220}
-#h{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:3;display:flex;gap:6px;align-items:center;background:rgba(12,12,13,.7);padding:8px 12px;border-radius:20px;font-size:14px}
+#h{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:3;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:rgba(12,12,13,.78);padding:8px 12px;border-radius:18px;font-size:14px;max-width:calc(100vw - 24px)}
 #h i{width:12px;height:12px;border-radius:50%;border:2px solid var(--dim)}#h i.f{background:var(--hot);border-color:var(--hot)}
+#roomBadge{background:#2a2a2d;border:1px solid #555;border-radius:10px;padding:3px 8px;font-size:12px;cursor:pointer}
 #p{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:50%;transform:translateX(-50%);z-index:3;background:rgba(12,12,13,.88);border-color:var(--hot);text-align:center}
-#gc{position:static;width:100%;height:auto;touch-action:auto;border-radius:10px;display:block;background:#000}
+#gc,#gimg{position:static;width:100%;max-height:480px;height:auto;touch-action:auto;border-radius:10px;display:block;background:#000;object-fit:contain}
 .r{display:flex;gap:8px;flex-wrap:wrap}.r button{text-align:center}
+.mpBox{margin-top:12px;padding:12px;border-radius:10px;background:#161618;border:1px solid #333}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+@media(max-width:500px){.row2{grid-template-columns:1fr}}
 </style></head><body>
 <div id="h"></div><button id="p" hidden></button>
 <div class="o" id="s"><div class="b"><h1>Graffiti Museum</h1>
-<p id="sp">Münster – eine begehbare Ausstellung mit 6 Stationen. Lies die Wandtexte und beantworte an jeder Station eine Frage, um den Stempel zu sammeln.</p>
-<p><b>Gehen:</b> W A S D oder Pfeiltasten, Shift = schneller<br><b>Umsehen:</b> Maus ziehen<br><b>Bilder ansehen:</b> Graffiti-Wand, Vitrine oder Schild anklicken<br><b>Quiz an der Station:</b> E<br><b>Handy:</b> links ziehen = gehen, rechts ziehen = umsehen, Button antippen</p>
+<p id="sp">Münster – eine begehbare Ausstellung für die ganze Klasse mit 6 Stationen. Lies die Wandtexte, schau dir Illustrationen und Web-Fotos an und sammle an jeder Station den Stempel.</p>
+<p><b>Gehen:</b> W A S D oder Pfeiltasten, Shift = schneller<br><b>Umsehen:</b> Maus ziehen<br><b>Bilder &amp; Web-Fotos ansehen:</b> Graffiti-Wand, Vitrine oder Schild anklicken<br><b>Quiz an der Station:</b> E<br><b>Tablet / Handy:</b> links ziehen = gehen, rechts ziehen = umsehen, Button antippen</p>
+<div class="mpBox">
+  <b>Klassen-Multiplayer (kostenlos per Raum-Code)</b>
+  <div class="row2">
+    <div><label for="mpName">Dein Name</label><input id="mpName" maxlength="16" placeholder="z. B. Oskar"></div>
+    <div><label for="mpMode">Modus</label><select id="mpMode"><option value="host">Raum erstellen (Host)</option><option value="join">Raum beitreten</option><option value="solo">Alleine spielen</option></select></div>
+  </div>
+  <div id="joinWrap" hidden style="margin-top:8px">
+    <label for="mpCode">Raum-Code vom Host</label>
+    <input id="mpCode" maxlength="20" placeholder="z. B. ms48-a7x9">
+  </div>
+  <p id="mpStatus" style="font-size:13px;margin-top:8px">Bereit.</p>
+</div>
 <button class="go" id="go">Ausstellung betreten</button></div></div>
 <div class="o" id="q" hidden><div class="b"><p id="qt"></p><h2 id="qq" style="margin:4px 0;font-size:20px"></h2><div id="qa"></div><p id="qf" style="color:var(--ink)"></p><button id="qc">Weiter</button></div></div>
-<div class="o" id="gl" hidden><div class="b" style="max-width:940px"><p id="gt" style="margin:0 0 8px"></p><canvas id="gc" width="960" height="480"></canvas><p id="gcap" style="color:var(--ink);margin:10px 0 0"></p><p style="margin:2px 0 10px;font-size:13px">Gezeichnete Illustrationen, keine Fotos. <span id="gn"></span></p><div class="r"><button id="gp">Zurück</button><button id="gx">Weiter</button><button class="go" id="gq" style="margin:0">Zur Quizfrage</button><button id="gz">Schließen</button></div></div></div>
+<div class="o" id="gl" hidden><div class="b" style="max-width:940px"><p id="gt" style="margin:0 0 8px"></p><canvas id="gc" width="960" height="480"></canvas><img id="gimg" alt="" hidden><p id="gcap" style="color:var(--ink);margin:10px 0 0"></p><p style="margin:2px 0 10px;font-size:13px"><span id="gmode">Gezeichnete Illustration</span> · <span id="gn"></span></p><div class="r"><button id="gp">Zurück</button><button id="gx">Weiter</button><button id="gw">Web-Foto / Zeichnung</button><button id="gwn">Anderes Web-Foto</button><button class="go" id="gq" style="margin:0">Zur Quizfrage</button><button id="gz">Schließen</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),rnd=Math.random,PI=Math.PI;
 const D=[
-{t:"Legales Graffiti",w:"PEACE",c:["#2f6bff","#b84dff","#ffd21f"],o:"#111",
+{t:"Legales Graffiti",w:"PEACE",c:["#2f6bff","#b84dff","#ffd21f"],o:"#111",qWeb:"graffiti mural legal street art wall",
 i:[["Erlaubnis","Sprühen mit ausdrücklicher Zustimmung des Eigentümers oder auf offiziell freigegebenen städtischen Flächen (Halls of Fame)."],["Bereiche","Freies Üben, Jugendprojekte sowie bezahlte Auftragsarbeiten (Murals) für Städte, Unternehmen oder Privatpersonen."],["Regeln","Flächengrenzen einhalten, Müll mitnehmen und keine frischen oder aufwendigen Bilder anderer Künstler übermalen."]],
 q:"Was gehört zu den Regeln beim legalen Sprühen?",a:["Frische Bilder anderer übermalen","Flächengrenzen einhalten und Müll mitnehmen","Nur nachts sprühen"],r:1,f:"Auch bezahlte Murals für Städte und Firmen sind legal."},
-{t:"Illegales Graffiti",w:"RISK",c:["#ffffff","#d4d4d4"],o:"#e11d1d",
+{t:"Illegales Graffiti",w:"RISK",c:["#ffffff","#d4d4d4"],o:"#e11d1d",qWeb:"graffiti train railway tracks",
 i:[["Straftat","Unbefugtes Besprühen oder Zerkratzen fremden Eigentums gilt als Sachbeschädigung (§ 303 StGB)."],["Folgen","Neben Geld- oder Freiheitsstrafen drohen hohe Schadensersatzforderungen für die Reinigung – sie verjähren erst nach 30 Jahren."],["Gefahren","An Bahnanlagen besteht Lebensgefahr durch Züge und Hochspannung (15.000 Volt)."]],
 q:"Welche Spannung liegt an Bahn-Oberleitungen an?",a:["230 Volt","15.000 Volt","1.500 Volt"],r:1,f:"Illegales Sprühen an Gleisen kann tödlich enden."},
-{t:"Graffiti-Werkzeuge",w:"CANS",c:["#ff7a00","#ffd21f","#2ae0d0"],o:"#111",
+{t:"Graffiti-Werkzeuge",w:"CANS",c:["#ff7a00","#ffd21f","#2ae0d0"],o:"#111",qWeb:"spray paint cans graffiti",
 i:[["Sprühdosen","Spezielle Künstler-Dosen (z. B. Montana, Molotow) mit regulierbarem Druck für hohe Deckkraft."],["Caps (Sprühköpfe)","Wechselbare Aufsätze – Skinny Caps für feine Linien, Fat Caps zum schnellen Ausfüllen großer Flächen."],["Marker & Schutz","Breite Lack- oder Tuschemarker für Tags sowie Aktivkohle-Atemschutzmasken und Nitril-Handschuhe gegen Dämpfe."]],
 q:"Welche Caps nutzt du für feine Linien?",a:["Fat Caps","Skinny Caps","Gar keine"],r:1,f:"Fat Caps füllen dagegen große Flächen schnell."},
-{t:"Graffiti in Münster",w:"MS 48",c:["#2fd36b","#2f6bff","#ffffff"],o:"#111",
+{t:"Graffiti in Münster",w:"MS 48",c:["#2fd36b","#2f6bff","#ffffff"],o:"#111",qWeb:"Muenster graffiti street art",
 i:[["Legale Wände","Offiziell erlaubt an der Stützmauer am Industrieweg und unter der Brücke Westhoffstraße/Kinderbach, geduldet am Kulturareal Hawerkamp."],["Szene & Crews","Bekannte Namen: EQT Crew, Netzwerk 481 sowie die Kollektive Lackaffen, Studio Auckz und Meradookie."],["Nachwuchs","Regelmäßige Jugend-AGs (z. B. im Paul-Gerhardt-Haus) und Workshops vermitteln legal den Einstieg."]],
 q:"Wo ist Sprühen in Münster offiziell erlaubt?",a:["Prinzipalmarkt","Stützmauer am Industrieweg","Aasee-Promenade"],r:1,f:"Am Hawerkamp wird Graffiti geduldet."},
-{t:"Geschichte & Hip-Hop",w:"BRONX",c:["#ff2a6d","#ffa21f","#ffe94f"],o:"#111",
+{t:"Geschichte & Hip-Hop",w:"BRONX",c:["#ff2a6d","#ffa21f","#ffe94f"],o:"#111",qWeb:"hip hop graffiti bronx",
 i:[["Ursprung","Ende der 1960er/Anfang der 1970er in Philadelphia und New York (Pioniere: Cornbread und TAKI 183), zunächst unabhängig von Musik."],["Verschmelzung","Mitte der 1970er verband sich das Sprühen in der Bronx mit Rap, DJing und Breakdance zu den vier Elementen des Hip-Hop."],["Durchbruch","Filme wie Wild Style und Style Wars (beide 1983) brachten die Kultur weltweit und nach Deutschland."]],
 q:"Wo verschmolz Graffiti mit Rap, DJing und Breakdance?",a:["In der Bronx","In Berlin","In Paris"],r:0,f:"Daraus entstanden die vier Elemente des Hip-Hop."},
-{t:"Graffiti-Arten",w:"",c:["#2fd36b","#2f6bff","#b84dff"],o:"#111",
+{t:"Graffiti-Arten",w:"",c:["#2fd36b","#2f6bff","#b84dff"],o:"#111",qWeb:"graffiti mural piece wall",
 i:[["Tag & Throw-up","Der Tag ist die schnelle, einfarbige Unterschrift des Sprayers. Ein Throw-up sind schnell gesprühte, meist zweifarbige Buchstaben mit runden Formen (Bubble Style)."],["Piece","Aufwendiger, mehrfarbiger Schriftzug (Masterpiece) mit Schattierungen, Effekten und Hintergrund."],["Character & Mural","Comicartige Figuren (Character) oder großflächige, oft fotorealistische Wandgemälde (Murals)."]],
-q:"Wie heißt ein aufwendiger, mehrfarbiger Schriftzug mit Schattierungen?",a:["Tag","Throw-up","Piece"],r:2,f:"Ein Tag ist dagegen nur die schnelle Unterschrift."}];
+q:"Wie heißt ein aufwendiger, mehrfarbiger Schriftzug mit Schattierungen?",a:["Tag","Throw-up","Piece"],r:2,f:"Ein Tag ist dagegen nur die schnelle Unterschrift."}]];
 
 const RN=new THREE.WebGLRenderer({antialias:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(70,1,.1,90),P=C.position,el=RN.domElement;
 RN.outputEncoding=THREE.sRGBEncoding;RN.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(el);
@@ -119,7 +137,7 @@ D.forEach((d,i)=>{
  mesh(new THREE.PlaneGeometry(6,4.8),new THREE.MeshBasicMaterial({map:tex(panel(d,i)),color:0xdddddd}),-2.6,3,.05,g);
  const gt=tex(wall(d,i));
  H(mesh(new THREE.PlaneGeometry(7.2,3.6),M(0xffffff,{map:gt,roughness:.9,emissive:0xffffff,emissiveMap:gt,emissiveIntensity:.35}),4.3,2.5,.05,g),i);
- {const c=cv(512,96),x=c.getContext("2d");x.fillStyle="#ffb04a";x.fillRect(0,0,512,96);x.fillStyle="#111";x.font="700 36px Arial";x.textAlign="center";x.fillText("Bilder ansehen: anklicken",256,62);H(mesh(new THREE.PlaneGeometry(3.6,.675),new THREE.MeshBasicMaterial({map:tex(c)}),4.3,.36,.06,g),i)}
+ {const c=cv(512,96),x=c.getContext("2d");x.fillStyle="#ffb04a";x.fillRect(0,0,512,96);x.fillStyle="#111";x.font="700 36px Arial";x.textAlign="center";x.fillText("Bilder & Web-Fotos: anklicken",256,62);H(mesh(new THREE.PlaneGeometry(3.6,.675),new THREE.MeshBasicMaterial({map:tex(c)}),4.3,.36,.06,g),i)}
  mesh(box(2.4,.9,1.8),blk,1.4,.45,3.4,g);sol(1.4,3.4,1.2,.9);
  H(mesh(box(2.4,1.1,1.8),M(0x9fd0ff,{transparent:true,opacity:.13,roughness:.05}),1.4,1.45,3.4,g),i);
  mesh(box(3,.45,1.2),blk,4.6,.225,6.4,g);sol(4.6,6.4,1.5,.6);
@@ -140,21 +158,111 @@ D.forEach((d,i)=>{
  for(let k=0;k<3;k++){mesh(cyl(.1,.14,.35,8),M(0x050505),-2+k*3.4,5.75,3.2,g);mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffe2b0}),-2+k*3.4,5.55,3.2,g)}
  foc.push(W(1.4,5.2))});
 
+// Multiplayer (PeerJS)
+let peer=null,myId="",isHost=false,roomCode="",conns=[],peers=new Map();
+function makeAvatar(colorHex,labelText){
+ const grp=new THREE.Group();
+ mesh(cyl(.28,.34,1.15,14),M(colorHex,{roughness:.5}),0,.58,0,grp);
+ mesh(new THREE.SphereGeometry(.26,14,12),M(0xf2c28b,{roughness:.6}),0,1.42,0,grp);
+ const c=cv(256,64),x=c.getContext("2d");
+ x.fillStyle="rgba(12,12,13,.75)";x.fillRect(0,8,256,48);
+ x.fillStyle="#fff";x.font="700 24px Arial";x.textAlign="center";x.fillText(labelText,128,40);
+ const tag=mesh(new THREE.PlaneGeometry(1.4,.35),new THREE.MeshBasicMaterial({map:tex(c),transparent:true,side:THREE.DoubleSide}),0,1.92,0,grp);
+ S.add(grp);
+ return {grp,tag,tx:0,tz:0,tyaw:0};
+}
+function upsertPeer(id,state){
+ if(!id||id===myId)return;
+ let p=peers.get(id);
+ const label=(state.name||"Spieler")+" ("+(state.stamps||0)+"/6)";
+ if(!p){
+  const col=pal[Math.abs(id.split("").reduce((a,c)=>a+c.charCodeAt(0),0))%pal.length];
+  p=makeAvatar(col,label);
+  peers.set(id,p);
+ }else if(p.lastLabel!==label){
+  const c=cv(256,64),x=c.getContext("2d");
+  x.fillStyle="rgba(12,12,13,.75)";x.fillRect(0,8,256,48);
+  x.fillStyle="#fff";x.font="700 24px Arial";x.textAlign="center";x.fillText(label,128,40);
+  p.tag.material.map=tex(c);p.tag.material.needsUpdate=true;
+ }
+ p.lastLabel=label;
+ p.tx=state.x;p.tz=state.z;p.tyaw=state.yaw;
+}
+function removePeer(id){
+ const p=peers.get(id);
+ if(p){S.remove(p.grp);peers.delete(id)}
+}
+function broadcast(msg){
+ conns.forEach(c=>{if(c.open)c.send(msg)});
+}
+function attachConn(c){
+ conns.push(c);
+ c.on("data",data=>{
+  if(!data)return;
+  if(data.type==="state"){
+   upsertPeer(data.id||c.peer,data);
+   if(isHost)broadcast(Object.assign({},data,{id:data.id||c.peer}));
+  }else if(data.type==="bye"){
+   removePeer(data.id||c.peer);
+   if(isHost)broadcast({type:"bye",id:data.id||c.peer});
+  }
+ });
+ c.on("close",()=>{
+  conns=conns.filter(x=>x!==c);
+  removePeer(c.peer);
+  if(isHost)broadcast({type:"bye",id:c.peer});
+  hud();
+ });
+ c.on("open",()=>{
+  c.send({type:"state",id:myId,name:myName(),x:P.x,z:P.z,yaw:yaw,stamps:done.size});
+  hud();
+ });
+}
+function myName(){return ($("#mpName").value.trim()||"Spieler")}
+function shortCode(){return "ms-"+Math.random().toString(36).slice(2,7)}
+function initMultiplayer(mode,codeInput){
+ if(mode==="solo"){roomCode="";$("#mpStatus").textContent="Solo-Modus aktiv.";return}
+ if(typeof Peer==="undefined"){$("#mpStatus").textContent="PeerJS nicht geladen – Solo aktiv.";return}
+ isHost=(mode==="host");
+ roomCode=isHost?shortCode():codeInput.trim();
+ const peerId=isHost?roomCode:undefined;
+ peer=new Peer(peerId);
+ peer.on("open",id=>{
+  myId=id;
+  $("#mpStatus").textContent=isHost?("Raum offen: "+roomCode):("Verbunden als "+id);
+  if(!isHost){
+   const c=peer.connect(roomCode);
+   attachConn(c);
+  }
+  hud();
+ });
+ peer.on("connection",c=>attachConn(c));
+ peer.on("error",err=>{
+  $("#mpStatus").textContent="Verbindungshinweis: "+(err&&err.type?err.type:"Fehler");
+ });
+}
+setInterval(()=>{
+ if(!peer||!myId||!run)return;
+ broadcast({type:"state",id:myId,name:myName(),x:P.x,z:P.z,yaw:yaw,stamps:done.size});
+},70);
+
 // Steuerung
 const keys={},T={},mv={x:0,y:0},done=new Set();let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1;
 P.set(-30,1.7,0);C.rotation.order="YXZ";
 addEventListener("keydown",e=>{keys[e.code]=1;if(e.code=="KeyE")act();if(e.code=="Escape"&&modal)$("#gl").hidden?shut():shutG();if(!$("#gl").hidden){if(e.code=="ArrowRight")gal(gi,gk+1);if(e.code=="ArrowLeft")gal(gi,gk-1)}});
 addEventListener("keyup",e=>keys[e.code]=0);
+addEventListener("blur",()=>Object.keys(keys).forEach(k=>delete keys[k]));
 const cl=v=>Math.max(-1,Math.min(1,v));
+function dropPointer(e){if(T[e.pointerId]&&T[e.pointerId].m)mv.x=mv.y=0;delete T[e.pointerId]}
 el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);T[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),m:e.pointerType=="touch"&&e.clientX<innerWidth/2}};
 el.onpointermove=e=>{if(e.pointerType=="mouse")el.style.cursor=run&&!modal&&pick(e.clientX,e.clientY)>=0?"pointer":"grab";const p=T[e.pointerId];if(!p||!run||modal)return;
  if(p.m){mv.x=cl((e.clientX-p.sx)/50);mv.y=cl((e.clientY-p.sy)/50)}
  else{yaw-=(e.clientX-p.x)*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-p.y)*.005))}
  p.x=e.clientX;p.y=e.clientY};
-el.onpointercancel=e=>{if(T[e.pointerId]&&T[e.pointerId].m)mv.x=mv.y=0;delete T[e.pointerId]};
+el.onpointercancel=dropPointer;
 const RC=new THREE.Raycaster(),mp=new THREE.Vector2();
 function pick(cx,cy){mp.set(cx/innerWidth*2-1,-cy/innerHeight*2+1);RC.setFromCamera(mp,C);const h=RC.intersectObjects(hot)[0];return h&&h.distance<16?h.object.userData.st:-1}
-el.onpointerup=e=>{const p=T[e.pointerId];if(p&&run&&!modal&&performance.now()-p.t<400&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<8){const s=pick(e.clientX,e.clientY);if(s>=0)gal(s,0)}el.onpointercancel(e)};
+el.onpointerup=e=>{const p=T[e.pointerId];if(p&&run&&!modal&&performance.now()-p.t<400&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<8){const s=pick(e.clientX,e.clientY);if(s>=0)gal(s,0)}dropPointer(e)};
 const hit=(x,z)=>Math.abs(x)>33.2||Math.abs(z)>12.2||solids.some(([a,b,c,d])=>x>a-.35&&x<b+.35&&z>c-.35&&z<d+.35);
 function step(dt){
  const k=keys,f=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0)-mv.y,r=(k.KeyD?1:0)-(k.KeyA?1:0)+mv.x;
@@ -162,7 +270,7 @@ function step(dt){
  const sp=(k.ShiftLeft?8:4.5)*dt,sn=Math.sin(yaw),cs=Math.cos(yaw),dx=(-sn*f+cs*r)*sp,dz=(-cs*f-sn*r)*sp;
  if(!hit(P.x+dx,P.z))P.x+=dx;if(!hit(P.x,P.z+dz))P.z+=dz}
 
-// Bildergalerie (gezeichnete Illustrationen)
+// Bildergalerie (gezeichnete Illustrationen + Web-Fotos)
 const CC=["#2f6bff","#b84dff","#ffd21f","#ff2a6d","#2fd36b","#ff7a00"],
 rc=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},
 pg=(x,c,...p)=>{x.fillStyle=c;x.beginPath();x.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)x.lineTo(p[k],p[k+1]);x.fill()},
@@ -185,12 +293,71 @@ const GAL=[
  {t:"Die vier Elemente des Hip-Hop: Graffiti, DJing, Rap und Breakdance.",d:x=>{rc(x,"#111",0,0,960,480);[["GRAFFITI","#ff7a00","Sprühen"],["DJING","#2f6bff","Plattenteller"],["RAP","#b84dff","Sprechgesang"],["BREAKING","#2fd36b","Breakdance"]].forEach(([t,c,s],k)=>{const a=k%2*480+12,b=(k>>1)*240+12;rc(x,"#1c1c1f",a,b,456,216);word(x,t,a+228,b+120,Math.min(110,400/(t.length*.8)),[c,"#fff"],"#000");tx(x,s,a+228,b+190,26,"#bdb5a9")})}}],
 [{t:"Von links: Tag, Throw-up, Piece und Character.",d:x=>dw(x,D[5],5)},
  {t:"Murals: großflächige Wandgemälde, oft fotorealistisch, an ganzen Hausfassaden.",d:x=>{sk(x,"#9cc3e8","#e8e0d0");rc(x,"#b9b2a6",250,10,460,470);const g=x.createLinearGradient(0,30,0,420);g.addColorStop(0,"#ff7a00");g.addColorStop(.5,"#ff2a6d");g.addColorStop(1,"#3b2a7a");x.fillStyle=g;x.fillRect(270,30,420,400);ci(x,"#ffe94f",480,160,64);pg(x,"#241a4d",270,430,270,320,380,230,470,330,560,200,690,340,690,430);rc(x,"#555",0,430,960,50);ln(x,"#444",6,230,430,230,300);ln(x,"#444",6,730,430,730,300)}}]];
-let gi=0,gk=0,fin=0;
-function gal(i,k){const L=GAL[i];gi=i;gk=(k+L.length)%L.length;modal=true;const x=$("#gc").getContext("2d");x.save();x.clearRect(0,0,960,480);L[gk].d(x);x.restore();$("#gt").textContent="Station "+(i+1)+": "+D[i].t;$("#gcap").textContent=L[gk].t;$("#gn").textContent=(gk+1)+" / "+L.length;$("#gl").hidden=false}
-function shutG(){modal=false;$("#gl").hidden=true}
+let gi=0,gk=0,fin=0,webMode=false,webIdx=0;
+const webCache={};
+
+async function loadWebPhoto(stationIdx,slotIdx){
+ const key=stationIdx+"_"+slotIdx;
+ const img=$("#gimg"),cvEl=$("#gc");
+ $("#gmode").textContent="Web-Foto wird geladen…";
+ if(!webCache[key]){
+  const url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch="+encodeURIComponent(D[stationIdx].qWeb)+"&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=960&format=json&origin=*";
+  try{
+   const res=await fetch(url);
+   const data=await res.json();
+   const list=Object.values(data?.query?.pages||{}).map(p=>p.imageinfo?.[0]).filter(x=>x&&x.thumburl);
+   if(list.length)webCache[key]=list;
+  }catch(_){}
+ }
+ const list=webCache[key];
+ if(!list||!list.length){
+  webMode=false;img.hidden=true;cvEl.hidden=false;
+  $("#gmode").textContent="Gezeichnete Illustration (Web-Foto gerade nicht verfügbar)";
+  $("#gcap").textContent=GAL[stationIdx][slotIdx].t;
+  return;
+ }
+ const item=list[webIdx%list.length];
+ img.onload=()=>{
+  if(!webMode||gi!==stationIdx||gk!==slotIdx)return;
+  cvEl.hidden=true;img.hidden=false;
+  $("#gmode").textContent="Web-Foto (Wikimedia Commons)";
+  $("#gcap").textContent=D[stationIdx].t+" – "+item.title.replace(/^File:/,"").replace(/_/g," ").replace(/\.[^.]+$/,"");
+ };
+ img.onerror=()=>{
+  webMode=false;img.hidden=true;cvEl.hidden=false;
+  $("#gmode").textContent="Gezeichnete Illustration (Fallback)";
+  $("#gcap").textContent=GAL[stationIdx][slotIdx].t;
+ };
+ img.src=item.thumburl;
+}
+
+function renderSlide(){
+ const L=GAL[gi];
+ $("#gt").textContent="Station "+(gi+1)+": "+D[gi].t;
+ $("#gn").textContent=(gk+1)+" / "+L.length;
+ if(webMode){
+  loadWebPhoto(gi,gk);
+ }else{
+  $("#gimg").hidden=true;
+  $("#gc").hidden=false;
+  const x=$("#gc").getContext("2d");
+  x.save();x.clearRect(0,0,960,480);L[gk].d(x);x.restore();
+  $("#gmode").textContent="Gezeichnete Illustration";
+  $("#gcap").textContent=L[gk].t;
+ }
+}
+
+function gal(i,k){const L=GAL[i];gi=i;gk=(k+L.length)%L.length;modal=true;webMode=false;renderSlide();$("#gl").hidden=false}
+function shutG(){modal=false;webMode=false;$("#gimg").hidden=true;$("#gc").hidden=false;$("#gl").hidden=true}
 
 // Quiz & HUD
-function hud(){$("#h").innerHTML=D.map((_,i)=>`<i class="${done.has(i)?"f":""}"></i>`).join("")+`&nbsp;${done.size}/6 Stempel`}
+function hud(){
+ const totalPlayers=1+peers.size;
+ const codeHtml=roomCode?` <button id="roomBadge" title="Code kopieren">Code: ${roomCode} (${totalPlayers} Spieler)</button>`:"";
+ $("#h").innerHTML=D.map((_,i)=>`<i class="${done.has(i)?"f":""}"></i>`).join("")+`&nbsp;${done.size}/6 Stempel`+codeHtml;
+ const rb=$("#roomBadge");
+ if(rb)rb.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(roomCode);rb.textContent="Kopiert: "+roomCode};
+}
 function act(){if(run&&!modal&&cur>=0)ask(cur)}
 function ask(i){const d=D[i];modal=true;$("#qt").textContent="Station "+(i+1)+": "+d.t;$("#qq").textContent=d.q;$("#qf").textContent="";
  const a=$("#qa");a.innerHTML="";
@@ -200,14 +367,35 @@ function ask(i){const d=D[i];modal=true;$("#qt").textContent="Station "+(i+1)+":
 function shut(){modal=false;$("#q").hidden=true;
  if(done.size==6&&!fin){fin=1;run=false;$("#s h1").textContent="Geschafft!";$("#sp").textContent="Alle 6 Stempel gesammelt – du kennst jetzt Legales, Illegales, Werkzeug, Münster, Hip-Hop und die Graffiti-Arten.";$("#go").textContent="Weiter erkunden";$("#s").hidden=false}}
 $("#qc").onclick=shut;$("#p").onclick=act;
-$("#gp").onclick=()=>gal(gi,gk-1);$("#gx").onclick=()=>gal(gi,gk+1);$("#gz").onclick=shutG;$("#gq").onclick=()=>{shutG();ask(gi)};
-$("#go").onclick=()=>{$("#s").hidden=true;run=true};
+$("#gp").onclick=()=>gal(gi,gk-1);$("#gx").onclick=()=>gal(gi,gk+1);
+$("#gw").onclick=()=>{webMode=!webMode;renderSlide()};
+$("#gwn").onclick=()=>{webMode=true;webIdx++;renderSlide()};
+$("#gz").onclick=shutG;$("#gq").onclick=()=>{shutG();ask(gi)};
+$("#mpMode").onchange=()=>{$("#joinWrap").hidden=($("#mpMode").value!=="join")};
+$("#go").onclick=()=>{
+ const mode=$("#mpMode").value;
+ const codeVal=$("#mpCode").value;
+ if(mode==="join"&&!codeVal.trim()){$("#mpStatus").textContent="Bitte erst den Raum-Code vom Host eintippen.";return}
+ $("#s").hidden=true;run=true;
+ if(!peer)initMultiplayer(mode,codeVal);
+ hud();
+};
+addEventListener("beforeunload",()=>{
+ if(myId)broadcast({type:"bye",id:myId});
+ if(peer)peer.destroy();
+});
 function size(){RN.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
 onresize=size;size();hud();
 
 let last=0;
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;
  if(run&&!modal)step(dt);
+ peers.forEach(p=>{
+  p.grp.position.x+=(p.tx-p.grp.position.x)*Math.min(1,dt*12);
+  p.grp.position.z+=(p.tz-p.grp.position.z)*Math.min(1,dt*12);
+  p.grp.rotation.y=p.tyaw;
+  p.tag.lookAt(C.position);
+ });
  C.rotation.set(pitch,yaw,0);
  cur=-1;foc.forEach(([x,z],i)=>{if(Math.hypot(x-P.x,z-P.z)<5.5)cur=i});
  const p=$("#p");p.hidden=!(run&&!modal&&cur>=0);
