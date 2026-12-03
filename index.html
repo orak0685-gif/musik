@@ -88,6 +88,13 @@ input,select{font:inherit;color:var(--ink);background:#121214;border:1px solid #
   </div>
 </div>
 <div class="sec" style="margin:8px 0">
+  <label style="font-size:13px;display:block;margin-bottom:4px"><b>Gemini-Modell:</b></label>
+  <select id="jarvisModelSel">
+    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+    <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+  </select>
+</div>
+<div class="sec" style="margin:8px 0">
   <label style="font-size:13px;display:block;margin-bottom:4px"><b>Station für Bild-Analyse & Quiz wählen:</b></label>
   <select id="jarvisStationSel"></select>
   <div class="row">
@@ -95,7 +102,7 @@ input,select{font:inherit;color:var(--ink);background:#121214;border:1px solid #
     <button id="jarvisTipBtn">Station-Tipp</button>
   </div>
 </div>
-<div id="jarvisOut">Bereit. Wähle eine Station mit einem eingefügten Bild und klicke auf „Bild analysieren & Quiz erstellen“ – oder nutze „Station-Tipp“.</div>
+<div id="jarvisOut">Bereit. Wähle Modell und Station mit einem eingefügten Bild und klicke auf „Bild analysieren & Quiz erstellen“ – oder nutze „Station-Tipp“.</div>
 <div class="r">
   <button id="jvClose">Schließen</button>
 </div>
@@ -215,7 +222,7 @@ STATIONS.forEach((d,i)=>{
  for(let k=0;k<3;k++){mesh(cyl(.1,.14,.35,8),M(0x050505),-2+k*3.4,5.75,3.2,g);mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffe2b0}),-2+k*3.4,5.55,3.2,g)}
  foc.push(W(1.4,5.2))});
 
-// JARVIS 3D-Avatar in der Mitte der Halle
+// JARVIS 3D-Avatar in der Halle
 const jarvisPos={x:-11,z:0};
 {
  const jg=new THREE.Group();
@@ -339,7 +346,15 @@ $("#gq").onclick=()=>{const st=activeSlot?activeSlot.st:Math.max(0,cur);closeAll
 
 // JARVIS Logik
 const KEY_STORAGE="jarvis_gemini_key_v1";
+const MODEL_STORAGE="jarvis_gemini_model_v1";
 $("#apiKeyInput").value=localStorage.getItem(KEY_STORAGE)||"";
+const savedModel=localStorage.getItem(MODEL_STORAGE);
+if(savedModel&&$("#jarvisModelSel").querySelector(`option[value="${savedModel}"]`)){
+ $("#jarvisModelSel").value=savedModel;
+}
+$("#jarvisModelSel").onchange=()=>{
+ localStorage.setItem(MODEL_STORAGE,$("#jarvisModelSel").value);
+};
 $("#saveKeyBtn").onclick=()=>{
  localStorage.setItem(KEY_STORAGE,$("#apiKeyInput").value.trim());
  $("#jarvisOut").textContent="API-Key lokal gespeichert.";
@@ -365,9 +380,10 @@ $("#jarvisTipBtn").onclick=()=>{
 
 $("#jarvisAnalyzeBtn").onclick=async()=>{
  const idx=Number($("#jarvisStationSel").value)||0;
+ const model=($("#jarvisModelSel").value||"gemini-3.5-flash-lite").trim();
  const key=($("#apiKeyInput").value||localStorage.getItem(KEY_STORAGE)||"").trim();
  if(!key){
-  $("#jarvisOut").textContent="Kein API-Key eingetragen. Du kannst oben einen Key speichern – oder schick mir das Bild hier im Chat, dann erstelle ich das Quiz kostenlos für dich.";
+  $("#jarvisOut").textContent="Kein API-Key eingetragen. Du kannst oben einen Key speichern – oder schick mir das Bild hier im Chat, dann erstelle ich das Quiz für dich.";
   return;
  }
  const stSlots=slots.filter(s=>s.st===idx&&s.dataUrl);
@@ -378,10 +394,10 @@ $("#jarvisAnalyzeBtn").onclick=async()=>{
  const dataUrl=stSlots[0].dataUrl;
  const match=dataUrl.match(/^data:([^;]+);base64,(.+)$/);
  if(!match){$("#jarvisOut").textContent="Bildformat konnte nicht gelesen werden.";return}
- $("#jarvisOut").textContent="JARVIS analysiert das Bild und erstellt eine Quizfrage...";
+ $("#jarvisOut").textContent=`JARVIS (${model}) analysiert das Bild und erstellt eine Quizfrage...`;
  try{
   const prompt=`Analysiere dieses Unterrichtsbild für "${STATIONS[idx].t}". Erstelle genau eine passende Multiple-Choice-Frage auf Deutsch mit 3 kurzen Antworten. Antworte NUR als reines JSON ohne Markdown in diesem Format: {"q":"...","a":["Antwort 1","Antwort 2","Antwort 3"],"r":0,"f":"Kurze Erklärung"}`;
-  const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,{
+  const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
@@ -397,7 +413,7 @@ $("#jarvisAnalyzeBtn").onclick=async()=>{
   STATIONS[idx].a=parsed.a.slice(0,3);
   STATIONS[idx].r=Number(parsed.r)||0;
   STATIONS[idx].f=parsed.f||"";
-  $("#jarvisOut").textContent="Neues Quiz für "+STATIONS[idx].t+" gespeichert:\n\nFrage: "+STATIONS[idx].q+"\nAntworten: "+STATIONS[idx].a.join(" | ");
+  $("#jarvisOut").textContent=`Neues Quiz (${model}) für ${STATIONS[idx].t} gespeichert:\n\nFrage: ${STATIONS[idx].q}\nAntworten: ${STATIONS[idx].a.join(" | ")}`;
  }catch(err){
   $("#jarvisOut").textContent="Fehler bei JARVIS: "+err.message;
  }
