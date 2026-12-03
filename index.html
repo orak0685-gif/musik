@@ -54,7 +54,6 @@ const keys={},T={},mv={x:0,y:0},done=new Set();
 let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1;
 let peer=null,myId="",isHost=false,roomCode="",conns=[],peers=new Map();
 
-// Start-Button sofort verdrahten, damit er immer funktioniert
 $("#mpMode").onchange=()=>{$("#joinWrap").hidden=($("#mpMode").value!=="join")};
 $("#go").onclick=()=>{
  const mode=$("#mpMode").value;
