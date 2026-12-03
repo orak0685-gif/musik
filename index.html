@@ -31,6 +31,9 @@ textarea{resize:vertical;min-height:54px}
 #h i{width:11px;height:11px;border-radius:50%;border:2px solid var(--dim)}#h i.f{background:var(--hot);border-color:var(--hot)}
 #mpHud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:3;display:flex;gap:8px;align-items:center;background:rgba(12,12,13,.78);padding:8px 12px;border-radius:20px;font-size:13px;border:1px solid #333}
 #p{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:50%;transform:translateX(-50%);z-index:3;background:rgba(12,12,13,.9);border-color:var(--hot);text-align:center;max-width:90vw}
+#tutBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:12px;z-index:4;background:rgba(20,20,24,.94);border:1px solid var(--hot);border-radius:12px;padding:12px 14px;max-width:340px;font-size:13px}
+#tutBar ul{margin:6px 0 8px;padding-left:18px;color:var(--dim)}
+#tutBar li.done{color:var(--ok);text-decoration:line-through}
 #gimg{max-width:100%;max-height:34vh;width:auto;height:auto;border-radius:10px;display:block;margin:0 auto;background:#0d0d10;object-fit:contain}
 .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #joy{position:fixed;width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,176,74,.5);background:rgba(255,255,255,.06);pointer-events:none;z-index:2;transform:translate(-50%,-50%)}
@@ -42,6 +45,17 @@ textarea{resize:vertical;min-height:54px}
 <input type="file" id="imgPicker" accept="image/*" hidden>
 <div id="h"></div>
 <div id="mpHud"><span id="mpStatus">Offline (Solo)</span><button id="copyCodeBtn" hidden style="padding:4px 8px;font-size:12px">Code kopieren</button></div>
+
+<div id="tutBar" hidden>
+  <b>Aktives Tutorial (noch nicht online für andere):</b>
+  <ul>
+    <li id="tLook">1. Einmal umsehen (rechts ziehen / Maus)</li>
+    <li id="tMove">2. Ein Stück gehen (links ziehen / WASD)</li>
+    <li id="tOpen">3. Eine Bildfläche oder Bob antippen/öffnen</li>
+  </ul>
+  <button class="go" id="goOnlineBtn" disabled style="width:100%;padding:8px 10px;font-size:13px">Aufgaben erledigen, um online zu gehen</button>
+</div>
+
 <button id="p" hidden></button>
 <div id="joy" hidden><div id="joyKnob"></div></div>
 
@@ -76,13 +90,13 @@ textarea{resize:vertical;min-height:54px}
 </div>
 
 <div class="sec">
-  <b>2. Klasse-Multiplayer:</b>
+  <b>2. Klasse-Multiplayer (erst Tutorial, dann online):</b>
   <div class="row">
     <button class="go" id="hostBtn">Klasse-Raum erstellen</button>
   </div>
   <div class="row">
     <input id="joinCodeInput" placeholder="Raum-Code eingeben (z. B. MS-4821)" maxlength="12" style="text-transform:uppercase">
-    <button id="joinBtn">Beitreten</button>
+    <button id="joinBtn">Beitreten & Tutorial starten</button>
   </div>
   <p id="mpInfo" style="font-size:13px;margin:6px 0 0;color:var(--hot)"></p>
 </div>
@@ -269,6 +283,8 @@ for(let k=-1;k<=1;k++)mesh(box(68,.3,.3),M(0x070707),0,5.85,k*8);
 for(let k=-3;k<=3;k++)mesh(box(.3,.3,26),M(0x070707),k*10,5.85,0);
 {const c=cv(1024,512),x=c.getContext("2d");word(x,"HIP HOP",512,230,145,["#ff7a00","#ff2a6d","#ffe94f"],"#111");word(x,"MUSEUM",512,440,145,["#2f6bff","#b84dff","#2ae0d0"],"#111");
  const m=mesh(new THREE.PlaneGeometry(11,5.5),new THREE.MeshBasicMaterial({map:tex(c),transparent:true,fog:false}),33.9,3.3,0);m.rotation.y=-PI/2}
+{const c=cv(1024,256),x=c.getContext("2d");word(x,"ERSTELLT VON OSKAR · MAX & LEOPOLD",512,155,66,["#ffe94f","#ff7a00","#ff2a6d"],"#111");
+ const m=mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:tex(c),transparent:true,fog:false}),-33.9,3.2,0);m.rotation.y=PI/2}
 
 const slots=[];
 const GX=[-22,-22,0,0,22,22],solids=[],foc=[],hot=[],pal=[0x2f6bff,0xb84dff,0xffd21f,0xff2a6d,0x2fd36b,0xff7a00,0xffffff,0x2ae0d0];
@@ -420,7 +436,39 @@ function buildAvatarMesh(grp,name,color,style){
 
 // Steuerung & iPad Touch Joystick
 const keys={},T={},mv={x:0,y:0},done=new Set();let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1,nearBob=false;
-P.set(-30,1.7,(rnd()-.5)*4);C.rotation.order="YXZ";
+let tutActive=false,tutLookDone=false,tutMoveDone=false,tutOpenDone=false,isOnline=false;
+const startPos={x:-30,z:(rnd()-.5)*4};
+P.set(startPos.x,1.7,startPos.z);C.rotation.order="YXZ";
+
+function refreshTutorial(){
+ if(!tutActive)return;
+ $("#tLook").classList.toggle("done",tutLookDone);
+ $("#tMove").classList.toggle("done",tutMoveDone);
+ $("#tOpen").classList.toggle("done",tutOpenDone);
+ const allDone=tutLookDone&&tutMoveDone&&tutOpenDone;
+ $("#goOnlineBtn").disabled=!allDone;
+ $("#goOnlineBtn").textContent=allDone?"Tutorial fertig – Jetzt online gehen!":"Aufgaben erledigen, um online zu gehen";
+}
+
+function startJoinTutorial(){
+ tutActive=true;
+ tutLookDone=false;
+ tutMoveDone=false;
+ tutOpenDone=false;
+ isOnline=false;
+ $("#tutBar").hidden=false;
+ refreshTutorial();
+}
+
+$("#goOnlineBtn").onclick=()=>{
+ if(!(tutLookDone&&tutMoveDone&&tutOpenDone))return;
+ tutActive=false;
+ isOnline=true;
+ $("#tutBar").hidden=true;
+ updateMpHud();
+ netSync(performance.now(),true);
+};
+
 addEventListener("keydown",e=>{
  const tag=document.activeElement.tagName;
  if(tag=="INPUT"||tag=="SELECT"||tag=="TEXTAREA")return;
@@ -441,7 +489,9 @@ el.onpointermove=e=>{
   mv.x=cl((e.clientX-p.sx)/45);mv.y=cl((e.clientY-p.sy)/45);
   $("#joyKnob").style.transform=`translate(calc(-50% + ${mv.x*28}px),calc(-50% + ${mv.y*28}px))`;
  }else{
-  yaw-=(e.clientX-p.x)*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-p.y)*.005))
+  const dyaw=(e.clientX-p.x)*.005,dpitch=(e.clientY-p.y)*.005;
+  yaw-=dyaw;pitch=Math.max(-1.2,Math.min(1.2,pitch-dpitch));
+  if(tutActive&&(Math.abs(dyaw)+Math.abs(dpitch))>0.03){tutLookDone=true;refreshTutorial()}
  }
  p.x=e.clientX;p.y=e.clientY
 };
@@ -468,9 +518,13 @@ el.onpointerup=e=>{
 const hit=(x,z)=>Math.abs(x)>33.2||Math.abs(z)>12.2||solids.some(([a,b,c,d])=>x>a-.35&&x<b+.35&&z>c-.35&&z<d+.35);
 function step(dt){
  const k=keys,f=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0)-mv.y,r=(k.KeyD?1:0)-(k.KeyA?1:0)+mv.x;
- yaw+=((k.ArrowLeft?1:0)-(k.ArrowRight?1:0))*dt*1.8;
+ const turn=((k.ArrowLeft?1:0)-(k.ArrowRight?1:0))*dt*1.8;
+ yaw+=turn;
+ if(tutActive&&Math.abs(turn)>0.005){tutLookDone=true;refreshTutorial()}
  const sp=(k.ShiftLeft?8:4.5)*dt,sn=Math.sin(yaw),cs=Math.cos(yaw),dx=(-sn*f+cs*r)*sp,dz=(-cs*f-sn*r)*sp;
- if(!hit(P.x+dx,P.z))P.x+=dx;if(!hit(P.x,P.z+dz))P.z+=dz}
+ if(!hit(P.x+dx,P.z))P.x+=dx;if(!hit(P.x,P.z+dz))P.z+=dz;
+ if(tutActive&&Math.hypot(P.x-startPos.x,P.z-startPos.z)>1.2){tutMoveDone=true;refreshTutorial()}
+}
 
 function closeAllModals(){
  modal=false;
@@ -518,6 +572,7 @@ function renderSlotModal(){
  }
 }
 function openSlotModal(sl){
+ if(tutActive){tutOpenDone=true;refreshTutorial()}
  activeSlot=sl;
  modal=true;
  fillQuizEditor(sl.st);
@@ -596,6 +651,7 @@ $("#resetStationQuizBtn").onclick=()=>{
 
 // Bob: Alle 4 Fotos einer Station auf einmal scannen & 3 Fragen erstellen
 function openBob(){
+ if(tutActive){tutOpenDone=true;refreshTutorial()}
  const sel=$("#bobStationSel");
  sel.innerHTML=STATIONS.map((s,i)=>`<option value="${i}">${s.t}</option>`).join("");
  if(cur>=0)sel.value=String(cur);
@@ -695,6 +751,7 @@ function removeAvatar(id){
 
 function updateMpHud(){
  if(!roomCode){$("#mpStatus").textContent="Offline (Solo)";return}
+ if(!isOnline){$("#mpStatus").textContent=`Raum ${roomCode} · Tutorial (unsichtbar)`;return}
  $("#mpStatus").textContent=`Raum ${roomCode} · ${avatars.size+1} online`;
 }
 
@@ -756,6 +813,9 @@ $("#hostBtn").onclick=()=>{
  peer=new Peer(roomCode);
  peer.on("open",()=>{
   isHost=true;
+  isOnline=true;
+  tutActive=false;
+  $("#tutBar").hidden=true;
   $("#copyCodeBtn").hidden=false;
   updateMpHud();
   $("#s").hidden=true;run=true;
@@ -783,6 +843,7 @@ $("#hostBtn").onclick=()=>{
 };
 
 function broadcastAllStates(){
+ if(!isOnline)return;
  const list=[{id:roomCode,name:myName,color:myColor,style:myStyle,x:P.x,z:P.z,yaw:yaw}];
  avatars.forEach((av,id)=>list.push({id,name:av.name,color:av.color,style:av.style,x:av.tx,z:av.tz,yaw:av.tyaw}));
  const msg={type:"world",players:list};
@@ -802,6 +863,7 @@ $("#joinBtn").onclick=()=>{
   c.on("open",()=>{
    updateMpHud();
    $("#s").hidden=true;run=true;
+   startJoinTutorial();
   });
   c.on("data",d=>{
    if(d.type==="world"){
@@ -831,8 +893,9 @@ $("#copyCodeBtn").onclick=()=>{
 };
 
 let lastNet=0;
-function netSync(now){
- if(!peer||now-lastNet<60)return;
+function netSync(now,force){
+ if(!peer||!isOnline)return;
+ if(!force&&now-lastNet<60)return;
  lastNet=now;
  if(isHost){
   broadcastAllStates();
@@ -919,7 +982,7 @@ let last=0;
   av.grp.position.z+=(av.tz-av.grp.position.z)*.25;
   av.grp.rotation.y=av.tyaw;
  });
- if(run)netSync(t);
+ if(run)netSync(t,false);
  nearBob=Math.hypot(bobPos.x-P.x,bobPos.z-P.z)<4.5;
  cur=-1;foc.forEach(([x,z],i)=>{if(Math.hypot(x-P.x,z-P.z)<5.5)cur=i});
  const p=$("#p");p.hidden=!(run&&!modal&&(nearBob||cur>=0));
