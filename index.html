@@ -1,35 +1,66 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Graffiti Museum Münster</title>
+<html lang="de"><head><meta charset="utf-8"><title>Graffiti Museum Münster – Multiplayer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#121213;--card:#1c1c1e;--ink:#ece4d8;--dim:#a79f93;--hot:#ffb04a;--ok:#5fd68a;--no:#ff5a4d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 "Helvetica Neue",Arial,sans-serif}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 "Helvetica Neue",Arial,sans-serif;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-.o{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,9,.84);z-index:5}
-.b{width:100%;max-width:500px;background:var(--card);border:1px solid #3a3a3d;border-radius:14px;padding:24px}
-h1{margin:0 0 8px;font:900 40px/1 "Arial Black",Impact,sans-serif;background:linear-gradient(90deg,#ff7a00,#ff2a6d,#b84dff,#2f6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.o{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,9,.86);z-index:5;overflow-y:auto}
+.b{width:100%;max-width:520px;background:var(--card);border:1px solid #3a3a3d;border-radius:14px;padding:22px}
+h1{margin:0 0 8px;font:900 36px/1 "Arial Black",Impact,sans-serif;background:linear-gradient(90deg,#ff7a00,#ff2a6d,#b84dff,#2f6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 p{margin:8px 0;color:var(--dim)}b{color:var(--ink)}
-button{font:inherit;color:var(--ink);background:#2a2a2d;border:1px solid #444;border-radius:10px;padding:12px 16px;cursor:pointer;text-align:left}
+button{font:inherit;color:var(--ink);background:#2a2a2d;border:1px solid #444;border-radius:10px;padding:10px 14px;cursor:pointer;text-align:center}
 button:focus-visible{outline:2px solid var(--hot)}
-.go{background:var(--hot);color:#111;border:0;font-weight:700;margin-top:12px}
+input{font:inherit;color:var(--ink);background:#121214;border:1px solid #444;border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
+.go{background:var(--hot);color:#111;border:0;font-weight:700}
+.sec{background:#242428;border:1px solid #38383d;border-radius:10px;padding:12px;margin:12px 0}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
 #qa{display:grid;gap:8px;margin:14px 0}
+#qa button{text-align:left}
 .ok{border-color:var(--ok);background:#1f3a2a}.no{border-color:var(--no);background:#3a2220}
-#h{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:3;display:flex;gap:6px;align-items:center;background:rgba(12,12,13,.7);padding:8px 12px;border-radius:20px;font-size:14px}
-#h i{width:12px;height:12px;border-radius:50%;border:2px solid var(--dim)}#h i.f{background:var(--hot);border-color:var(--hot)}
-#p{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:50%;transform:translateX(-50%);z-index:3;background:rgba(12,12,13,.88);border-color:var(--hot);text-align:center}
+#h{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:3;display:flex;gap:6px;align-items:center;background:rgba(12,12,13,.78);padding:8px 12px;border-radius:20px;font-size:14px}
+#h i{width:11px;height:11px;border-radius:50%;border:2px solid var(--dim)}#h i.f{background:var(--hot);border-color:var(--hot)}
+#mpHud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:3;display:flex;gap:8px;align-items:center;background:rgba(12,12,13,.78);padding:8px 12px;border-radius:20px;font-size:13px;border:1px solid #333}
+#p{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:50%;transform:translateX(-50%);z-index:3;background:rgba(12,12,13,.9);border-color:var(--hot);text-align:center;max-width:90vw}
 #gc{position:static;width:100%;height:auto;touch-action:auto;border-radius:10px;display:block;background:#000}
-.r{display:flex;gap:8px;flex-wrap:wrap}.r button{text-align:center}
+.r{display:flex;gap:8px;flex-wrap:wrap}
+#joy{position:fixed;width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,176,74,.5);background:rgba(255,255,255,.06);pointer-events:none;z-index:2;transform:translate(-50%,-50%)}
+#joyKnob{position:absolute;left:50%;top:50%;width:36px;height:36px;border-radius:50%;background:rgba(255,176,74,.75);transform:translate(-50%,-50%)}
 </style></head><body>
-<div id="h"></div><button id="p" hidden></button>
-<div class="o" id="s"><div class="b"><h1>Graffiti Museum</h1>
-<p id="sp">Münster – eine begehbare Ausstellung mit 6 Stationen. Lies die Wandtexte und beantworte an jeder Station eine Frage, um den Stempel zu sammeln.</p>
-<p><b>Gehen:</b> W A S D oder Pfeiltasten, Shift = schneller<br><b>Umsehen:</b> Maus ziehen<br><b>Bilder ansehen:</b> Graffiti-Wand, Vitrine oder Schild anklicken<br><b>Quiz an der Station:</b> E<br><b>Handy:</b> links ziehen = gehen, rechts ziehen = umsehen, Button antippen</p>
-<button class="go" id="go">Ausstellung betreten</button></div></div>
+<div id="h"></div>
+<div id="mpHud"><span id="mpStatus">Offline (Solo)</span><button id="copyCodeBtn" hidden style="padding:4px 8px;font-size:12px">Code kopieren</button></div>
+<button id="p" hidden></button>
+<div id="joy" hidden><div id="joyKnob"></div></div>
+
+<div class="o" id="s"><div class="b">
+<h1>Graffiti Museum</h1>
+<p id="sp">Münster – begehbare 3D-Ausstellung mit 6 Stationen. Lies die Wandtexte und beantworte an jeder Station eine Frage.</p>
+
+<div class="sec">
+  <b>1. Dein Name & Klasse-Multiplayer (kostenlos):</b>
+  <div class="row"><input id="playerName" placeholder="Dein Name (z. B. Oskar)" maxlength="16"></div>
+  <div class="row">
+    <button class="go" id="hostBtn" style="flex:1">Klasse-Raum erstellen</button>
+  </div>
+  <div class="row">
+    <input id="joinCodeInput" placeholder="Raum-Code eingeben (z. B. MS-4821)" maxlength="12" style="text-transform:uppercase">
+    <button id="joinBtn">Beitreten</button>
+  </div>
+  <p id="mpInfo" style="font-size:13px;margin:6px 0 0;color:var(--hot)"></p>
+</div>
+
+<p style="font-size:14px"><b>iPad / Handy:</b> links ziehen = gehen, rechts ziehen = umsehen, Wand/Button antippen<br>
+<b>PC:</b> W A S D = gehen, Maus ziehen = umsehen, E = Quiz</p>
+<button class="go" id="go" style="width:100%">Ohne Multiplayer starten</button>
+</div></div>
+
 <div class="o" id="q" hidden><div class="b"><p id="qt"></p><h2 id="qq" style="margin:4px 0;font-size:20px"></h2><div id="qa"></div><p id="qf" style="color:var(--ink)"></p><button id="qc">Weiter</button></div></div>
 <div class="o" id="gl" hidden><div class="b" style="max-width:940px"><p id="gt" style="margin:0 0 8px"></p><canvas id="gc" width="960" height="480"></canvas><p id="gcap" style="color:var(--ink);margin:10px 0 0"></p><p style="margin:2px 0 10px;font-size:13px">Gezeichnete Illustrationen, keine Fotos. <span id="gn"></span></p><div class="r"><button id="gp">Zurück</button><button id="gx">Weiter</button><button class="go" id="gq" style="margin:0">Zur Quizfrage</button><button id="gz">Schließen</button></div></div></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),rnd=Math.random,PI=Math.PI;
 const D=[
@@ -140,21 +171,33 @@ D.forEach((d,i)=>{
  for(let k=0;k<3;k++){mesh(cyl(.1,.14,.35,8),M(0x050505),-2+k*3.4,5.75,3.2,g);mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffe2b0}),-2+k*3.4,5.55,3.2,g)}
  foc.push(W(1.4,5.2))});
 
-// Steuerung
+// Steuerung & iPad Touch Joystick
 const keys={},T={},mv={x:0,y:0},done=new Set();let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1;
-P.set(-30,1.7,0);C.rotation.order="YXZ";
-addEventListener("keydown",e=>{keys[e.code]=1;if(e.code=="KeyE")act();if(e.code=="Escape"&&modal)$("#gl").hidden?shut():shutG();if(!$("#gl").hidden){if(e.code=="ArrowRight")gal(gi,gk+1);if(e.code=="ArrowLeft")gal(gi,gk-1)}});
+P.set(-30,1.7,(rnd()-.5)*4);C.rotation.order="YXZ";
+addEventListener("keydown",e=>{if(document.activeElement.tagName=="INPUT")return;keys[e.code]=1;if(e.code=="KeyE")act();if(e.code=="Escape"&&modal)$("#gl").hidden?shut():shutG();if(!$("#gl").hidden){if(e.code=="ArrowRight")gal(gi,gk+1);if(e.code=="ArrowLeft")gal(gi,gk-1)}});
 addEventListener("keyup",e=>keys[e.code]=0);
 const cl=v=>Math.max(-1,Math.min(1,v));
-el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);T[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),m:e.pointerType=="touch"&&e.clientX<innerWidth/2}};
-el.onpointermove=e=>{if(e.pointerType=="mouse")el.style.cursor=run&&!modal&&pick(e.clientX,e.clientY)>=0?"pointer":"grab";const p=T[e.pointerId];if(!p||!run||modal)return;
- if(p.m){mv.x=cl((e.clientX-p.sx)/50);mv.y=cl((e.clientY-p.sy)/50)}
- else{yaw-=(e.clientX-p.x)*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-p.y)*.005))}
- p.x=e.clientX;p.y=e.clientY};
-el.onpointercancel=e=>{if(T[e.pointerId]&&T[e.pointerId].m)mv.x=mv.y=0;delete T[e.pointerId]};
+el.onpointerdown=e=>{
+ el.setPointerCapture(e.pointerId);
+ const isMove=e.pointerType=="touch"&&e.clientX<innerWidth/2;
+ T[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),m:isMove};
+ if(isMove&&run&&!modal){$("#joy").hidden=false;$("#joy").style.left=e.clientX+"px";$("#joy").style.top=e.clientY+"px";$("#joyKnob").style.transform="translate(-50%,-50%)"}
+};
+el.onpointermove=e=>{
+ if(e.pointerType=="mouse")el.style.cursor=run&&!modal&&pick(e.clientX,e.clientY)>=0?"pointer":"grab";
+ const p=T[e.pointerId];if(!p||!run||modal)return;
+ if(p.m){
+  mv.x=cl((e.clientX-p.sx)/45);mv.y=cl((e.clientY-p.sy)/45);
+  $("#joyKnob").style.transform=`translate(calc(-50% + ${mv.x*28}px),calc(-50% + ${mv.y*28}px))`;
+ }else{
+  yaw-=(e.clientX-p.x)*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-p.y)*.005))
+ }
+ p.x=e.clientX;p.y=e.clientY
+};
+el.onpointercancel=e=>{if(T[e.pointerId]&&T[e.pointerId].m){mv.x=mv.y=0;$("#joy").hidden=true}delete T[e.pointerId]};
 const RC=new THREE.Raycaster(),mp=new THREE.Vector2();
 function pick(cx,cy){mp.set(cx/innerWidth*2-1,-cy/innerHeight*2+1);RC.setFromCamera(mp,C);const h=RC.intersectObjects(hot)[0];return h&&h.distance<16?h.object.userData.st:-1}
-el.onpointerup=e=>{const p=T[e.pointerId];if(p&&run&&!modal&&performance.now()-p.t<400&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<8){const s=pick(e.clientX,e.clientY);if(s>=0)gal(s,0)}el.onpointercancel(e)};
+el.onpointerup=e=>{const p=T[e.pointerId];if(p&&run&&!modal&&performance.now()-p.t<400&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<10){const s=pick(e.clientX,e.clientY);if(s>=0)gal(s,0)}el.onpointercancel(e)};
 const hit=(x,z)=>Math.abs(x)>33.2||Math.abs(z)>12.2||solids.some(([a,b,c,d])=>x>a-.35&&x<b+.35&&z>c-.35&&z<d+.35);
 function step(dt){
  const k=keys,f=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0)-mv.y,r=(k.KeyD?1:0)-(k.KeyA?1:0)+mv.x;
@@ -162,7 +205,7 @@ function step(dt){
  const sp=(k.ShiftLeft?8:4.5)*dt,sn=Math.sin(yaw),cs=Math.cos(yaw),dx=(-sn*f+cs*r)*sp,dz=(-cs*f-sn*r)*sp;
  if(!hit(P.x+dx,P.z))P.x+=dx;if(!hit(P.x,P.z+dz))P.z+=dz}
 
-// Bildergalerie (gezeichnete Illustrationen)
+// Bildergalerie
 const CC=["#2f6bff","#b84dff","#ffd21f","#ff2a6d","#2fd36b","#ff7a00"],
 rc=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},
 pg=(x,c,...p)=>{x.fillStyle=c;x.beginPath();x.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)x.lineTo(p[k],p[k+1]);x.fill()},
@@ -189,8 +232,133 @@ let gi=0,gk=0,fin=0;
 function gal(i,k){const L=GAL[i];gi=i;gk=(k+L.length)%L.length;modal=true;const x=$("#gc").getContext("2d");x.save();x.clearRect(0,0,960,480);L[gk].d(x);x.restore();$("#gt").textContent="Station "+(i+1)+": "+D[i].t;$("#gcap").textContent=L[gk].t;$("#gn").textContent=(gk+1)+" / "+L.length;$("#gl").hidden=false}
 function shutG(){modal=false;$("#gl").hidden=true}
 
+// ==================== KLASSE-MULTIPLAYER (PEERJS) ====================
+let peer=null,isHost=false,roomCode="",myName="Besucher",myColor=pal[Math.floor(rnd()*pal.length)];
+const conns=new Map(),avatars=new Map();
+
+function makeAvatar(id,name,color){
+ if(avatars.has(id))return avatars.get(id);
+ const grp=new THREE.Group();
+ const body=mesh(cyl(.3,.34,1.25,14),M(color||0x2ae0d0,{roughness:.4}),0,.65,0,grp);
+ const head=mesh(new THREE.SphereGeometry(.26,14,12),M(0xf2c28b,{roughness:.6}),0,1.52,0,grp);
+ // Namensschild über dem Kopf
+ const c=cv(256,64),x=c.getContext("2d");
+ x.fillStyle="rgba(12,12,14,.82)";x.fillRect(0,0,256,64);
+ x.fillStyle="#fff";x.font="700 30px Arial";x.textAlign="center";x.fillText(name||"Schüler",128,43);
+ const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(c),transparent:true}));
+ spr.position.set(0,2.05,0);spr.scale.set(1.6,.4,1);grp.add(spr);
+ S.add(grp);
+ const obj={grp,name:name||"Schüler",color,tx:-30,tz:0,tyaw:0};
+ avatars.set(id,obj);
+ updateMpHud();
+ return obj;
+}
+
+function removeAvatar(id){
+ const a=avatars.get(id);
+ if(a){S.remove(a.grp);avatars.delete(id);updateMpHud()}
+}
+
+function updateMpHud(){
+ if(!roomCode){$("#mpStatus").textContent="Offline (Solo)";return}
+ $("#mpStatus").textContent=`Raum ${roomCode} · ${avatars.size+1} online`;
+}
+
+function getPlayerName(){
+ const v=$("#playerName").value.trim();
+ return v||"Schüler-"+Math.floor(10+rnd()*89);
+}
+
+// Host: Raum für die Klasse erstellen
+$("#hostBtn").onclick=()=>{
+ myName=getPlayerName();
+ roomCode="MS-"+Math.floor(1000+rnd()*9000);
+ $("#mpInfo").textContent="Erstelle Klasse-Raum "+roomCode+" ...";
+ peer=new Peer(roomCode);
+ peer.on("open",()=>{
+  isHost=true;
+  $("#copyCodeBtn").hidden=false;
+  updateMpHud();
+  $("#s").hidden=true;run=true;
+ });
+ peer.on("error",err=>{
+  $("#mpInfo").textContent="Fehler: "+err.type+" (nochmal klicken)";
+ });
+ peer.on("connection",c=>{
+  conns.set(c.peer,c);
+  c.on("data",d=>{
+   if(d.type==="state"){
+    const av=makeAvatar(c.peer,d.name,d.color);
+    av.tx=d.x;av.tz=d.z;av.tyaw=d.yaw;
+    // Host verteilt alle Spielerpositionen an alle verbundenen Clients
+    broadcastAllStates();
+   }
+  });
+  c.on("close",()=>{conns.delete(c.peer);removeAvatar(c.peer);broadcastAllStates()});
+ });
+};
+
+function broadcastAllStates(){
+ const list=[{id:roomCode,name:myName,color:myColor,x:P.x,z:P.z,yaw:yaw}];
+ avatars.forEach((av,id)=>list.push({id,name:av.name,color:av.color,x:av.tx,z:av.tz,yaw:av.tyaw}));
+ const msg={type:"world",players:list};
+ conns.forEach(c=>{if(c.open)c.send(msg)});
+}
+
+// Client: Klasse-Raum beitreten
+$("#joinBtn").onclick=()=>{
+ myName=getPlayerName();
+ const code=$("#joinCodeInput").value.trim().toUpperCase();
+ if(!code){$("#mpInfo").textContent="Bitte zuerst den Raum-Code eingeben!";return}
+ roomCode=code;
+ $("#mpInfo").textContent="Verbinde mit "+code+" ...";
+ peer=new Peer();
+ peer.on("open",()=>{
+  const c=peer.connect(code);
+  conns.set(code,c);
+  c.on("open",()=>{
+   updateMpHud();
+   $("#s").hidden=true;run=true;
+  });
+  c.on("data",d=>{
+   if(d.type==="world"){
+    const seen=new Set();
+    d.players.forEach(pl=>{
+     if(pl.id===peer.id)return;
+     seen.add(pl.id);
+     const av=makeAvatar(pl.id,pl.name,pl.color);
+     av.tx=pl.x;av.tz=pl.z;av.tyaw=pl.yaw;
+    });
+    avatars.forEach((_,id)=>{if(!seen.has(id))removeAvatar(id)});
+   }
+  });
+  c.on("close",()=>{$("#mpStatus").textContent="Verbindung getrennt"});
+ });
+ peer.on("error",err=>{$("#mpInfo").textContent="Raum nicht gefunden ("+err.type+")"});
+};
+
+$("#copyCodeBtn").onclick=()=>{
+ navigator.clipboard?.writeText(roomCode);
+ $("#copyCodeBtn").textContent="Kopiert!";
+ setTimeout(()=>$("#copyCodeBtn").textContent="Code kopieren",1500);
+};
+
+let lastNet=0;
+function netSync(now){
+ if(!peer||now-lastNet<60)return;
+ lastNet=now;
+ if(isHost){
+  broadcastAllStates();
+ }else{
+  const hostConn=conns.get(roomCode);
+  if(hostConn&&hostConn.open){
+   hostConn.send({type:"state",name:myName,color:myColor,x:P.x,z:P.z,yaw:yaw});
+  }
+ }
+}
+
 // Quiz & HUD
-function hud(){$("#h").innerHTML=D.map((_,i)=>`<i class="${done.has(i)?"f":""}"></i>`).join("")+`&nbsp;${done.size}/6 Stempel`}
+function hud(){$("#h").innerHTML=D.map((_,i)=>`<i class="${done.has(i)?"f":""}"></i>`).join("")+`&nbsp;${done.size}/6`}
 function act(){if(run&&!modal&&cur>=0)ask(cur)}
 function ask(i){const d=D[i];modal=true;$("#qt").textContent="Station "+(i+1)+": "+d.t;$("#qq").textContent=d.q;$("#qf").textContent="";
  const a=$("#qa");a.innerHTML="";
@@ -209,6 +377,13 @@ let last=0;
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;
  if(run&&!modal)step(dt);
  C.rotation.set(pitch,yaw,0);
+ // Andere Spieler weich interpolieren
+ avatars.forEach(av=>{
+  av.grp.position.x+=(av.tx-av.grp.position.x)*.25;
+  av.grp.position.z+=(av.tz-av.grp.position.z)*.25;
+  av.grp.rotation.y=av.tyaw;
+ });
+ if(run)netSync(t);
  cur=-1;foc.forEach(([x,z],i)=>{if(Math.hypot(x-P.x,z-P.z)<5.5)cur=i});
  const p=$("#p");p.hidden=!(run&&!modal&&cur>=0);
  if(!p.hidden)p.textContent=(done.has(cur)?"✓ ":"")+"Station "+(cur+1)+" – "+D[cur].t+(innerWidth>700?": E drücken":": antippen");
