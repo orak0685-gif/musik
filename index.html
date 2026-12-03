@@ -32,9 +32,13 @@ textarea{resize:vertical;min-height:54px}
 #h i{width:11px;height:11px;border-radius:50%;border:2px solid var(--dim)}#h i.f{background:var(--hot);border-color:var(--hot)}
 #mpHud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:3;display:flex;gap:8px;align-items:center;background:rgba(12,12,13,.78);padding:8px 12px;border-radius:20px;font-size:13px;border:1px solid #333}
 #p{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:50%;transform:translateX(-50%);z-index:3;background:rgba(12,12,13,.9);border-color:var(--hot);text-align:center;max-width:90vw}
-#tutBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:12px;z-index:4;background:rgba(20,20,24,.95);border:1px solid var(--hot);border-radius:12px;padding:12px 14px;max-width:370px;font-size:13px}
+#tutBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:12px;z-index:4;background:rgba(20,20,24,.96);border:1px solid var(--hot);border-radius:12px;padding:12px 14px;max-width:410px;max-height:78vh;overflow-y:auto;font-size:13px}
 #tutBar ul{margin:6px 0 8px;padding-left:18px;color:var(--dim)}
+#tutBar li{margin:5px 0}
 #tutBar li.done{color:var(--ok);text-decoration:line-through}
+.tut-step-box{background:#151519;border:1px solid #34343a;border-radius:8px;padding:9px;margin:8px 0}
+.tut-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tut-actions button{padding:6px 10px;font-size:12px}
 #gimg{max-width:100%;max-height:34vh;width:auto;height:auto;border-radius:10px;display:block;margin:0 auto;background:#0d0d10;object-fit:contain}
 .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #joy{position:fixed;width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,176,74,.5);background:rgba(255,255,255,.06);pointer-events:none;z-index:2;transform:translate(-50%,-50%)}
@@ -48,15 +52,27 @@ textarea{resize:vertical;min-height:54px}
 <div id="mpHud"><span id="mpStatus">Offline (Solo)</span><button id="copyCodeBtn" hidden style="padding:4px 8px;font-size:12px">Code kopieren</button></div>
 
 <div id="tutBar" hidden>
-  <b>Aktives Tutorial (noch nicht online für andere):</b>
+  <b>Ausführliches Tutorial (alle Funktionen im Spiel):</b>
+  <div class="tut-step-box" id="tutCurrentBox">
+    <div id="tutStepTitle" style="font-weight:700;color:var(--hot)"></div>
+    <div id="tutStepDesc" style="margin-top:4px;color:var(--ink);font-size:12px;line-height:1.45"></div>
+    <div class="tut-actions">
+      <button id="tutTryBtn">Jetzt ausführen</button>
+      <button id="tutPrevBtn">Zurück</button>
+      <button id="tutNextBtn">Weiter</button>
+    </div>
+  </div>
   <ul>
-    <li id="tLook">1. Einmal umsehen (rechts ziehen / Maus)</li>
-    <li id="tMove">2. Ein Stück gehen (links ziehen / WASD)</li>
-    <li id="tOpen">3. Ein Fotofeld oder Bob öffnen</li>
-    <li id="tQuiz">4. Ein Quiz starten / öffnen</li>
+    <li id="t1">1. Umsehen (rechts ziehen / Maus / Pfeile links-rechts)</li>
+    <li id="t2">2. Gehen (links ziehen / WASD / Pfeile hoch-runter)</li>
+    <li id="t3">3. Stations-Fenster mit 8 Fotofeldern öffnen</li>
+    <li id="t4">4. Foto einfügen, entfernen & zwischen 1–8 wechseln</li>
+    <li id="t5">5. Eigenes Stations-Quiz bearbeiten & speichern</li>
+    <li id="t6">6. Quiz spielen & Stempel sammeln</li>
+    <li id="t7">7. Bob (8-Foto-Scanner & Tipp) öffnen</li>
+    <li id="t8">8. Charakter-Look & Raum-Code prüfen</li>
   </ul>
-  <p style="font-size:12px;margin:4px 0 8px"><b>Alle Funktionen kurz:</b> 8 Fotofelder pro Station (Upload/Entfernen/Wechseln), eigenes Quiz speichern, Bob (8-Foto-Scanner & Tipp), Charakter-Look & Raum-Code.</p>
-  <button class="go" id="goOnlineBtn" disabled style="width:100%;padding:8px 10px;font-size:13px">Aufgaben erledigen, um online zu gehen</button>
+  <button class="go" id="goOnlineBtn" disabled style="width:100%;padding:8px 10px;font-size:13px">Alle 8 Schritte erledigen, um online zu gehen</button>
 </div>
 
 <button id="p" hidden></button>
@@ -68,7 +84,7 @@ textarea{resize:vertical;min-height:54px}
 <p id="sp">Station 1 bis 6 – jeweils 8 Fotofelder, Bob-Scanner, eigenes Quiz & Charakter-Look.</p>
 
 <div class="sec">
-  <b>Tutorial & Alle Funktionen erklärt:</b>
+  <b>Alle Funktionen im Überblick:</b>
   <ul class="fn-list">
     <li><b>Steuerung:</b> Links ziehen = gehen, rechts ziehen = umsehen, Fotofeld oder Bob antippen (PC: WASD / Pfeile, Maus ziehen, E = Interagieren).</li>
     <li><b>8 Fotofelder (Station 1–6):</b> Pro Station gibt es 8 Fotofelder – Bild einfügen, entfernen, zwischen Fläche 1–8 wechseln und das Stations-Quiz bearbeiten & speichern.</li>
@@ -494,9 +510,7 @@ function submitApiKey(val,sourceLabel){
  return true;
 }
 
-$("#submitMenuKeyBtn").onclick=()=>{
- submitApiKey($("#menuApiKey").value,"menu");
-};
+$("#submitMenuKeyBtn").onclick=()=>submitApiKey($("#menuApiKey").value,"menu");
 $("#menuApiKey").oninput=()=>{
  const curVal=$("#menuApiKey").value.trim();
  if(!curVal){
@@ -509,9 +523,7 @@ $("#menuApiKey").oninput=()=>{
   setKeyFeedback("Key geändert – bitte erneut auf „API-Key einreichen“ klicken.","var(--hot)");
  }
 };
-$("#saveBobKeyBtn").onclick=()=>{
- submitApiKey($("#bobApiKey").value,"bob");
-};
+$("#saveBobKeyBtn").onclick=()=>submitApiKey($("#bobApiKey").value,"bob");
 $("#bobApiKey").oninput=()=>{
  const curVal=$("#bobApiKey").value.trim();
  if(!curVal){
@@ -535,36 +547,121 @@ $("#bobModelSel").onchange=()=>{
  localStorage.setItem(MODEL_STORAGE,$("#bobModelSel").value);
 };
 
-// Steuerung & iPad Touch Joystick
+// Ausführliches 8-Schritte-Tutorial
+const TUT_STEPS=[
+ {
+  title:"Schritt 1 von 8: Umsehen",
+  desc:"Auf dem iPad/Touch: Mit einem Finger auf der rechten Bildschirmhälfte ziehen. Am PC: Maus ziehen oder Pfeiltasten Links/Rechts drücken. Schau dich um, bis der Haken erscheint."
+ },
+ {
+  title:"Schritt 2 von 8: Durch das Museum gehen",
+  desc:"Auf dem iPad/Touch: Mit einem Finger auf der linken Bildschirmhälfte ziehen (Joystick erscheint). Am PC: W/A/S/D oder Pfeiltasten Hoch/Runter drücken und ein Stück gehen."
+ },
+ {
+  title:"Schritt 3 von 8: Stations-Fenster (8 Fotofelder) öffnen",
+  desc:"Jede der 6 Stationen hat 8 Fotofelder (oben 1–4, unten 5–8). Tippe/klicke auf ein Fotofeld in der Nähe (oder nutze „Jetzt ausführen“, um Station 1 Feld 1 zu öffnen)."
+ },
+ {
+  title:"Schritt 4 von 8: Bild einfügen, entfernen & wechseln (1–8)",
+  desc:"Im Stations-Fenster kannst du mit „Bild einfügen“ ein Foto hochladen, mit „Bild entfernen“ löschen und mit „Nächstes Feld (1–8)“ zwischen allen 8 Flächen wechseln."
+ },
+ {
+  title:"Schritt 5 von 8: Eigenes Stations-Quiz speichern",
+  desc:"Scrolle im Stations-Fenster zum Quiz-Editor: Schreibe Frage, 3 Antworten, wähle die richtige Lösung + Erklärung und klicke auf „Quiz speichern“, damit alle es spielen können."
+ },
+ {
+  title:"Schritt 6 von 8: Quiz spielen & Stempel sammeln",
+  desc:"Klicke an einer Station auf „Quiz spielen“ (oder drücke E / tippe unten den Button), beantworte die Frage(n) richtig und sammle so Stempel (oben links 0/6 bis 6/6)."
+ },
+ {
+  title:"Schritt 7 von 8: Bob (8-Foto-Scanner & Tipp) nutzen",
+  desc:"In der Halle steht Bob (oder klicke auf Bob). Wähle dort eine Station: Mit „Alle 8 Fotos scannen (3 Fragen)“ erstellt Bob aus allen 8 Fotos ein Quiz, „Station-Tipp“ gibt Hilfe."
+ },
+ {
+  title:"Schritt 8 von 8: Charakter-Look & Raum-Code",
+  desc:"Oben rechts siehst du deinen Raum-Code (und „Code kopieren“). Dein Name, Style und deine Farbe werden Mitspielern angezeigt, sobald du unten auf „Tutorial fertig – Jetzt online gehen!“ klickst."
+ }
+];
+
 const keys={},T={},mv={x:0,y:0},done=new Set();let yaw=-PI/2,pitch=0,run=false,modal=false,cur=-1,nearBob=false;
-let tutActive=false,tutLookDone=false,tutMoveDone=false,tutOpenDone=false,tutQuizDone=false,isOnline=false;
+let tutActive=false,tutCursor=0,isOnline=false;
+const tutDone=[false,false,false,false,false,false,false,false];
 const startPos={x:-30,z:(rnd()-.5)*4};
 P.set(startPos.x,1.7,startPos.z);C.rotation.order="YXZ";
 
+function markTut(idx){
+ if(!tutActive||idx<0||idx>7)return;
+ tutDone[idx]=true;
+ refreshTutorial();
+}
+
 function refreshTutorial(){
  if(!tutActive)return;
- $("#tLook").classList.toggle("done",tutLookDone);
- $("#tMove").classList.toggle("done",tutMoveDone);
- $("#tOpen").classList.toggle("done",tutOpenDone);
- $("#tQuiz").classList.toggle("done",tutQuizDone);
- const allDone=tutLookDone&&tutMoveDone&&tutOpenDone&&tutQuizDone;
+ for(let i=0;i<8;i++){
+  const elItem=$("#t"+(i+1));
+  if(elItem)elItem.classList.toggle("done",tutDone[i]);
+ }
+ const st=TUT_STEPS[tutCursor]||TUT_STEPS[0];
+ $("#tutStepTitle").textContent=st.title+(tutDone[tutCursor]?" ✓":"");
+ $("#tutStepDesc").textContent=st.desc;
+ $("#tutPrevBtn").disabled=tutCursor<=0;
+ $("#tutNextBtn").disabled=tutCursor>=TUT_STEPS.length-1;
+ const allDone=tutDone.every(Boolean);
  $("#goOnlineBtn").disabled=!allDone;
- $("#goOnlineBtn").textContent=allDone?"Tutorial fertig – Jetzt online gehen!":"Aufgaben erledigen, um online zu gehen";
+ $("#goOnlineBtn").textContent=allDone?"Tutorial fertig – Jetzt online gehen!":"Alle 8 Schritte erledigen, um online zu gehen";
 }
 
 function startJoinTutorial(){
  tutActive=true;
- tutLookDone=false;
- tutMoveDone=false;
- tutOpenDone=false;
- tutQuizDone=false;
+ tutCursor=0;
+ for(let i=0;i<8;i++)tutDone[i]=false;
  isOnline=false;
  $("#tutBar").hidden=false;
  refreshTutorial();
 }
 
+$("#tutPrevBtn").onclick=()=>{if(tutCursor>0){tutCursor--;refreshTutorial()}};
+$("#tutNextBtn").onclick=()=>{if(tutCursor<TUT_STEPS.length-1){tutCursor++;refreshTutorial()}};
+
+$("#tutTryBtn").onclick=()=>{
+ if(tutCursor===0){
+  yaw+=0.35;
+  markTut(0);
+ }else if(tutCursor===1){
+  const nx=P.x+Math.cos(yaw)*1.5,nz=P.z-Math.sin(yaw)*1.5;
+  if(!hit(nx,nz)){P.x=nx;P.z=nz}
+  markTut(1);
+ }else if(tutCursor===2){
+  openSlotModal(slots[0]);
+ }else if(tutCursor===3){
+  if(!activeSlot)activeSlot=slots[0];
+  markTut(2);
+  markTut(3);
+  if(modal&&!$("#gl").hidden){
+   const nextIdx=(activeSlot.idx+1)%8;
+   activeSlot=slots.find(s=>s.st===activeSlot.st&&s.idx===nextIdx)||activeSlot;
+   renderSlotModal();
+  }else{
+   openSlotModal(activeSlot);
+  }
+ }else if(tutCursor===4){
+  if(!activeSlot)activeSlot=slots[0];
+  markTut(2);
+  openSlotModal(activeSlot);
+  $("#editQ").focus();
+ }else if(tutCursor===5){
+  closeAllModals();
+  ask(cur>=0?cur:0);
+ }else if(tutCursor===6){
+  closeAllModals();
+  openBob();
+ }else if(tutCursor===7){
+  markTut(7);
+ }
+};
+
 $("#goOnlineBtn").onclick=()=>{
- if(!(tutLookDone&&tutMoveDone&&tutOpenDone&&tutQuizDone))return;
+ if(!tutDone.every(Boolean))return;
  tutActive=false;
  isOnline=true;
  $("#tutBar").hidden=true;
@@ -594,7 +691,7 @@ el.onpointermove=e=>{
  }else{
   const dyaw=(e.clientX-p.x)*.005,dpitch=(e.clientY-p.y)*.005;
   yaw-=dyaw;pitch=Math.max(-1.2,Math.min(1.2,pitch-dpitch));
-  if(tutActive&&(Math.abs(dyaw)+Math.abs(dpitch))>0.03){tutLookDone=true;refreshTutorial()}
+  if((Math.abs(dyaw)+Math.abs(dpitch))>0.03)markTut(0);
  }
  p.x=e.clientX;p.y=e.clientY
 };
@@ -623,10 +720,10 @@ function step(dt){
  const k=keys,f=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0)-mv.y,r=(k.KeyD?1:0)-(k.KeyA?1:0)+mv.x;
  const turn=((k.ArrowLeft?1:0)-(k.ArrowRight?1:0))*dt*1.8;
  yaw+=turn;
- if(tutActive&&Math.abs(turn)>0.005){tutLookDone=true;refreshTutorial()}
+ if(Math.abs(turn)>0.005)markTut(0);
  const sp=(k.ShiftLeft?8:4.5)*dt,sn=Math.sin(yaw),cs=Math.cos(yaw),dx=(-sn*f+cs*r)*sp,dz=(-cs*f-sn*r)*sp;
  if(!hit(P.x+dx,P.z))P.x+=dx;if(!hit(P.x,P.z+dz))P.z+=dz;
- if(tutActive&&Math.hypot(P.x-startPos.x,P.z-startPos.z)>1.2){tutMoveDone=true;refreshTutorial()}
+ if(Math.hypot(P.x-startPos.x,P.z-startPos.z)>1.2)markTut(1);
 }
 
 function closeAllModals(){
@@ -660,7 +757,7 @@ function renderSlotModal(){
  }
 }
 function openSlotModal(sl){
- if(tutActive){tutOpenDone=true;refreshTutorial()}
+ markTut(2);
  activeSlot=sl;
  modal=true;
  fillQuizEditor(sl.st);
@@ -680,6 +777,7 @@ $("#imgPicker").onchange=e=>{
   applyDataUrlToSlot(activeSlot,dataUrl);
   renderSlotModal();
   sendSlotUpdate(activeSlot);
+  markTut(3);
  };
  reader.readAsDataURL(file);
  e.target.value="";
@@ -689,12 +787,14 @@ $("#gclear").onclick=()=>{
  applyDataUrlToSlot(activeSlot,null);
  renderSlotModal();
  sendSlotUpdate(activeSlot);
+ markTut(3);
 };
 $("#gswitch").onclick=()=>{
  if(!activeSlot)return;
  const nextIdx=(activeSlot.idx+1)%8;
  activeSlot=slots.find(s=>s.st===activeSlot.st&&s.idx===nextIdx)||activeSlot;
  renderSlotModal();
+ markTut(3);
 };
 $("#gz").onclick=shutG;
 $("#gq").onclick=()=>{const st=activeSlot?activeSlot.st:Math.max(0,cur);closeAllModals();ask(st)};
@@ -728,6 +828,7 @@ $("#saveStationQuizBtn").onclick=()=>{
   return;
  }
  applyAndSaveQuiz(idx,{q,a:[a0,a1,a2],r,f,extra:STATIONS[idx].extra||[]},"Quiz gespeichert! Alle können es jetzt an dieser Station spielen.");
+ markTut(4);
 };
 
 $("#resetStationQuizBtn").onclick=()=>{
@@ -735,11 +836,12 @@ $("#resetStationQuizBtn").onclick=()=>{
  const idx=activeSlot.st;
  const def=DEFAULT_STATIONS[idx];
  applyAndSaveQuiz(idx,{q:def.q,a:[...def.a],r:def.r,f:def.f,extra:[]},"Standard-Quiz wiederhergestellt und gespeichert.");
+ markTut(4);
 };
 
 // Bob: Alle 8 Fotos einer Station auf einmal scannen & 3 Fragen erstellen
 function openBob(){
- if(tutActive){tutOpenDone=true;refreshTutorial()}
+ markTut(6);
  const sel=$("#bobStationSel");
  sel.innerHTML=STATIONS.map((s,i)=>`<option value="${i}">${s.t}</option>`).join("");
  if(cur>=0)sel.value=String(cur);
@@ -751,6 +853,7 @@ $("#bbClose").onclick=closeAllModals;
 $("#bobTipBtn").onclick=()=>{
  const idx=Number($("#bobStationSel").value)||0;
  $("#bobOut").textContent="Tipp zu "+STATIONS[idx].t+":\n"+STATIONS[idx].f;
+ markTut(6);
 };
 
 $("#bobScanAllBtn").onclick=async()=>{
@@ -802,6 +905,7 @@ $("#bobScanAllBtn").onclick=async()=>{
   const first=norm[0];
   const extra=norm.slice(1);
   applyAndSaveQuiz(idx,{q:first.q,a:first.a,r:first.r,f:first.f,extra});
+  markTut(6);
   $("#bobOut").textContent=`Bob hat ${imageParts.length} Foto(s) von ${STATIONS[idx].t} gescannt und ${norm.length} Fragen gespeichert!\n\n`+
    norm.map((item,n)=>`Frage ${n+1}: ${item.q} (${item.a.join(" | ")})`).join("\n")+
    `\n\nDu kannst das Quiz jetzt direkt an ${STATIONS[idx].t} spielen.`;
@@ -984,6 +1088,7 @@ $("#copyCodeBtn").onclick=()=>{
  navigator.clipboard?.writeText(roomCode);
  $("#copyCodeBtn").textContent="Kopiert!";
  setTimeout(()=>$("#copyCodeBtn").textContent="Code kopieren",1500);
+ markTut(7);
 };
 
 let lastNet=0;
@@ -1042,7 +1147,7 @@ function renderQuizStep(){
  });
 }
 function ask(i){
- if(tutActive){tutQuizDone=true;refreshTutorial()}
+ markTut(5);
  quizStationIdx=i;
  quizList=getStationQuestions(i);
  quizPos=0;
@@ -1059,6 +1164,7 @@ function shut(){
  if(quizAnsweredCorrect&&quizStationIdx>=0){
   done.add(quizStationIdx);
   hud();
+  markTut(5);
  }
  closeAllModals();
  if(done.size==6&&!fin){fin=1;run=false;$("#s h1").textContent="Geschafft!";$("#sp").textContent="Alle 6 Stempel gesammelt.";$("#go").textContent="Weiter erkunden";$("#s").hidden=false}
